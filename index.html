@@ -788,8 +788,7 @@
         `ملاحظة الدفع: ${order.ref || 'سيتم إرفاق صورة الإيصال في واتساب'}`,
         order.receiptName ? `مرفق الإيصال: محفوظ في الفاتورة داخل الموقع (${order.receiptName})` : 'مرفق الإيصال: غير مرفق بعد',
         `الحالة: ${order.status || 'قيد الانتظار'}`,
-      ].filter(Boolean).join('
-');
+      ].filter(Boolean).join('\\n');
     }
 
     const buildWhatsAppUrl = (order) => `https://wa.me/${toIntlIraqPhone(state.whatsapp)}?text=${encodeURIComponent(buildWhatsAppMessage(order))}`;
