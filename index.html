@@ -174,8 +174,8 @@
           <button id="copyCardBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]/50 text-[11px] font-black">نسخ البطاقة</button>
         </div>
         <p class="leading-relaxed text-slate-100 font-semibold">
-          البطاقة: <span id="mcCardNumber" class="font-mono font-black text-sky-300" dir="ltr">1304257429</span>
-          — الاسم: <span id="mcHolderName" class="font-black text-white">علوش جوبا</span>
+          البطاقة: <span id="mcCardNumber" class="font-mono font-black text-sky-300" dir="ltr">8783388591</span>
+          — الاسم: <span id="mcHolderName" class="font-black text-white">علي مشتاق نعمه</span>
          .
           بعد تأكيد الطلب، أرسل لقطة كاملة واضحة للتحويل عبر واتساب إلى الرقم
           <span id="mcWaNumber" class="font-mono font-black text-sky-300" dir="ltr">07819162514</span>.
@@ -258,14 +258,14 @@
       { id: 'p9', label: '500K كوينزة', iqd: 92000, shortK: 92 },
       { id: 'p10', label: '1M كوينزة', iqd: 185000, shortK: 185 },
     ];
-    const CFG_KEY = 'aj_xena_mc_cfg_v2';
+    const CFG_KEY = 'aj_xena_mc_cfg_v3';
     const savedCfg = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; } })();
     const state = {
       currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515,
       email: 'swqxcbfdssawq@gmail.com', lastId: '554444', selectedPkgId: 'p1',
       customIqd: null, payment: 'MasterCard', receipt: null,
-      mcCard: savedCfg.mcCard || '1304257429',
-      mcHolder: savedCfg.mcHolder || 'علوش جوبا',
+      mcCard: savedCfg.mcCard || '8783388591',
+      mcHolder: savedCfg.mcHolder || 'علي مشتاق نعمه',
       whatsapp: savedCfg.whatsapp || '07819162514',
     };
     const $ = (id) => document.getElementById(id);
