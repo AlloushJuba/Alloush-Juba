@@ -426,15 +426,24 @@
         const pkg = getPkg();
         const createdAt = getCurrentDateTimeText();
         const code = 'AJ-' + Math.floor(1000 + Math.random() * 9000);
+        const accountName = state.accountName || ($('accountNameInput')?.value.trim() || 'غير محدد');
+        const refLast4 = ($('refInput')?.value.trim() || 'غير مذكور');
+        const usdApprox = '$' + (pkg.iqd / state.fxRate).toFixed(2);
+        const iqdText = Number(pkg.iqd).toLocaleString('en-US') + ' د.ع';
         const msg = [
-          'فاتورة: ' + code,
-          'ID: ' + uid,
-          'اسم الحساب: ' + (state.accountName || ($('accountNameInput')?.value.trim() || 'غير محدد')),
+          'تنبيه: توجد عملية شحن كوينزات جديدة بانتظار التحقق والتأكيد.',
+          'الوكالة: وكالة علوش جوبا للشحن في زينا لايف',
+          'رقم الفاتورة: ' + code,
+          'معرف الحساب (User ID): ' + uid,
+          'اسم الحساب: ' + accountName,
           'الباقة: ' + pkg.label,
-          'السعر: ' + fmt(pkg.iqd, pkg.shortK),
-          'الدفع: ' + state.payment,
-          'البطاقة: ' + state.mcCard + ' (' + state.mcHolder + ')',
-          'الوقت والتاريخ: ' + createdAt
+          'طريقة الدفع: ' + state.payment,
+          'الإجمالي: ' + iqdText + ' (~' + usdApprox + ' USD)',
+          'بطاقة الاستلام: ' + state.mcCard + ' (' + state.mcHolder + ')',
+          'آخر 4 أرقام / مرجع: ' + refLast4,
+          'مرفق الإيصال: ' + (state.receipt ? state.receipt : 'غير مرفق'),
+          'الوقت والتاريخ (بغداد): ' + createdAt,
+          'الحالة: قيد الانتظار'
         ].join('\n');
         $('invoiceCodeText').textContent = code;
         if ($('invoiceDateTimeText')) $('invoiceDateTimeText').textContent = createdAt;
