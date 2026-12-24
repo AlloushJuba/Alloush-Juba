@@ -135,6 +135,14 @@
       border-color: rgba(15, 23, 42, 0.15) !important;
     }
 
+
+    body.font-large { font-size: 1.08rem; }
+    body.font-large .pkg-card span.text-sm { font-size: 1rem; }
+    body.font-large #mcCardNumber, body.font-large #mcHolderName { font-size: 0.95rem; }
+    body.day-mode .text-slate-300 { color: #334155 !important; }
+    body.day-mode .text-amber-300, body.day-mode .text-amber-200 { color: #92400e !important; }
+    body.day-mode #peakStatusBar { background: #fef3c7 !important; border-color: #d97706 !important; color: #78350f !important; }
+
   </style>
 </head>
 <body class="pb-28">
@@ -151,6 +159,7 @@
           <button id="btnIQD" type="button" class="px-2 py-1 rounded-md text-[11px] font-black bg-[#f5b727] text-[#091018]">IQD</button>
           <button id="btnUSD" type="button" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-300">USD</button>
         </div>
+        <button id="fontScaleBtn" type="button" class="px-2 py-1.5 rounded-lg bg-white/10 text-cyan-200 border border-white/15 text-[11px] font-extrabold" title="تكبير أو تصغير الخط">خط+</button>
         <button id="themeToggleBtn" type="button" class="px-2 py-1.5 rounded-lg bg-white/10 text-amber-200 border border-white/15 text-[11px] font-extrabold" title="تبديل الوضع النهاري والليلي">ليلي</button>
         <button id="openTrackerBtn" type="button" class="px-2 py-1.5 rounded-lg bg-white/10 text-cyan-200 text-[11px] font-extrabold">تتبع</button>
         <button id="openQueueBtn" type="button" class="px-2 py-1.5 rounded-lg bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]/40 text-[11px] font-extrabold">
@@ -160,6 +169,9 @@
     </div>
   </header>
 
+  <div id="offlineBanner" class="hidden bg-rose-600/95 text-white text-center text-xs font-extrabold py-1.5 px-3 sticky top-[52px] z-30">
+    الاتصال بالإنترنت مقطوع — يمكنك تجهيز الفاتورة ونسخها أو الإرسال فور عودة الاتصال.
+  </div>
   <main class="max-w-md mx-auto px-3 pt-3 space-y-3">
     <section class="rounded-2xl glass-panel p-2.5 space-y-2">
       <div class="flex items-center justify-between gap-2 text-xs">
@@ -167,11 +179,13 @@
           آخر معرّف أدخلته: <span id="lastIdText" class="text-[#f5b727] font-mono font-black">554444</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="pasteIdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 text-[11px] font-extrabold">لصق</button>
           <button id="useIdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-[11px] font-extrabold">استخدام</button>
           <button id="clearIdBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 text-[11px] font-bold">مسح</button>
         </div>
       </div>
       <input id="userIdInput" type="text" inputmode="numeric" placeholder="أدخل معرف الحساب (User ID) في زينا لايف" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-sm text-white" />
+      <div id="idValidationMsg" class="hidden text-[11px] text-amber-300 font-bold px-0.5"></div>
       <div class="space-y-1">
         <input id="accountNameInput" type="text" placeholder="اسم الحساب في زينا لايف (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-sm text-white" />
         <div class="flex items-center justify-between text-[11px] text-cyan-200/90 px-0.5">
@@ -240,6 +254,7 @@
         </p>
       </div>
 
+      <div id="peakStatusBar" class="rounded-xl bg-amber-500/15 border border-amber-400/35 px-3 py-2 text-[11px] font-extrabold text-amber-200 flex items-center justify-between gap-2"></div>
       <div class="verify-box p-2.5 text-xs leading-relaxed text-slate-100">
         <span class="font-black text-cyan-200">تنبيه التحقق من التحويل:</span>
         يتم تنفيذ الشحن بعد مطابقة وصول المبلغ الفعلي والتوقيت في كشف البطاقة.
@@ -259,6 +274,7 @@
         <div id="uploadStatusText" class="text-[11px] text-slate-300"></div>
       </div>
 
+      <div id="duplicateWarningBox" class="hidden rounded-xl bg-amber-500/20 border border-amber-400/50 p-2.5 text-[11px] font-extrabold text-amber-200">تنبيه: تم إصدار طلب مشابه مؤخراً لنفس المعرّف والباقة. اضغط «تأكيد الطلب» مرة أخرى فقط إذا كنت متأكداً.</div>
       <button id="submitOrderBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-[#f59e0b] via-[#f5b727] to-[#f5b727] text-[#07101d] font-black text-sm">
         تأكيد الطلب ومشاركة الإيصال
       </button>
@@ -311,6 +327,26 @@
         <input id="cfgCloudPreset" type="text" placeholder="Cloudinary Unsigned Preset (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
         <input id="cfgImgbbKey" type="text" placeholder="imgbb API Key (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
         <button id="saveCardCfgBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-400 text-slate-950 font-black">حفظ الإعدادات</button>
+      <div id="agentExtrasBox" class="hidden space-y-3 pt-2 border-t border-white/10 text-xs">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-cyan-200">قوالب رد جاهزة للوكيل</span>
+            <button id="copyPromoTplBtn" type="button" class="px-2 py-0.5 rounded bg-[#f5b727]/20 text-[#ffe07d] font-bold text-[10px]">نسخ كليشة الوكالة</button>
+          </div>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-tpl="verified" class="tpl-btn text-right px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-100">تم التحقق من التحويل وجاري شحن الكوينزات.</button>
+            <button type="button" data-tpl="pending" class="tpl-btn text-right px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-100">طلبك قيد المطابقة مع كشف البطاقة، يرجى الانتظار قليلاً.</button>
+            <button type="button" data-tpl="unclear" class="tpl-btn text-right px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-100">صورة الإيصال غير واضحة أو ناقصة، يرجى إرسال لقطة كاملة.</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-[#ffe07d]">سجل الطلبات الأخيرة (محلي)</span>
+            <button id="clearOrdersLogBtn" type="button" class="text-rose-300 font-bold text-[10px]">مسح السجل</button>
+          </div>
+          <div id="ordersHistoryList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+        </div>
+      </div>
       </div>
     </div>
   </div>
@@ -345,6 +381,72 @@
       imgbbKey: savedCfg.imgbbKey || '',
       theme: (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) { return 'dark'; } })(),
     };
+
+    const FONT_KEY = 'aj_xena_font_large_v1';
+    const ORDERS_KEY = 'aj_xena_orders_v1';
+    state.fontLarge = (() => { try { return localStorage.getItem(FONT_KEY) === '1'; } catch (_) { return false; } })();
+    state.orders = (() => { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (_) { return []; } })();
+    state.submitCooldownUntil = 0;
+    state.lastDupSignature = '';
+
+    function saveOrders() {
+      try { localStorage.setItem(ORDERS_KEY, JSON.stringify(state.orders.slice(0, 20))); } catch (_) {}
+      const cnt = $('pendingCount');
+      if (cnt) cnt.textContent = String(state.orders.filter((o) => o.status === 'pending').length || state.orders.length);
+    }
+    function renderOrdersHistory() {
+      const box = $('ordersHistoryList');
+      if (!box) return;
+      if (!state.orders.length) {
+        box.innerHTML = '<div class="text-slate-400 text-[11px]">لا توجد طلبات مسجلة بعد.</div>';
+        return;
+      }
+      box.innerHTML = state.orders.map((o, idx) => `
+        <div class="rounded-lg bg-black/30 border border-white/10 p-2 space-y-1">
+          <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+            <span class="text-[#ffe07d] font-black">${o.code} • ID: ${o.uid}</span>
+            <span class="text-cyan-300">${o.iqdText}</span>
+          </div>
+          <div class="text-[10px] text-slate-300">البطاقة/المرجع: ${o.refLast4} • ${o.createdAt}</div>
+          <div class="flex items-center gap-1.5 pt-0.5">
+            <select data-order-idx="${idx}" class="order-status-sel !min-h-0 !py-0.5 !px-1.5 rounded text-[10px]">
+              <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>قيد التحقق</option>
+              <option value="done" ${o.status === 'done' ? 'selected' : ''}>تم الشحن</option>
+              <option value="rejected" ${o.status === 'rejected' ? 'selected' : ''}>مرفوض</option>
+            </select>
+            <button type="button" data-copy-order="${idx}" class="px-2 py-0.5 rounded bg-white/10 text-white text-[10px] font-bold">نسخ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function updateOfflineBanner() {
+      const b = $('offlineBanner');
+      if (!b) return;
+      b.classList.toggle('hidden', navigator.onLine !== false);
+    }
+    function updatePeakBar() {
+      const el = $('peakStatusBar');
+      if (!el) return;
+      el.innerHTML = '<span>متاح 24 ساعة • مراجعة وتنفيذ سريع بعد مطابقة التحويل</span><span class="font-mono">24/7 • UTC+3</span>';
+    }
+    function validateUserId() {
+      const raw = $('userIdInput')?.value || '';
+      const msg = $('idValidationMsg');
+      if (!msg) return;
+      if (!raw.trim()) { msg.classList.add('hidden'); return; }
+      if (/[^0-9]/.test(raw.trim())) {
+        msg.textContent = 'تنبيه: يُفضّل إدخال أرقام فقط لمعرّف الحساب (User ID).';
+        msg.classList.remove('hidden');
+      } else {
+        msg.classList.add('hidden');
+      }
+    }
+    function applyFontScale() {
+      document.body.classList.toggle('font-large', !!state.fontLarge);
+      const btn = $('fontScaleBtn');
+      if (btn) btn.textContent = state.fontLarge ? 'خط-' : 'خط+';
+    }
+
     const $ = (id) => document.getElementById(id);
 
     function showToast(msg) {
@@ -396,6 +498,9 @@
     }
     function render() {
       applyTheme();
+      applyFontScale();
+      updatePeakBar();
+      updateOfflineBanner();
       $('packagesGrid').classList.toggle('is-one-col', state.oneCol);
       $('toggleColsBtn').textContent = state.oneCol ? 'عمود 1' : 'عمودان 2';
       $('toggleFormatBtn').textContent = state.shortIqd ? 'بالألف' : 'كامل (د.ع)';
@@ -470,6 +575,43 @@
 
     document.addEventListener('click', async (e) => {
       const t = e.target;
+      if (t.closest('#fontScaleBtn')) {
+        state.fontLarge = !state.fontLarge;
+        try { localStorage.setItem(FONT_KEY, state.fontLarge ? '1' : '0'); } catch (_) {}
+        return render();
+      }
+      if (t.closest('#pasteIdBtn')) {
+        navigator.clipboard?.readText().then((txt) => {
+          const clean = String(txt || '').replace(/\D+/g, '') || String(txt || '').trim();
+          if (clean && $('userIdInput')) { $('userIdInput').value = clean; validateUserId(); showToast('تم لصق المعرّف'); }
+        }).catch(() => showToast('تعذر الوصول للحافظة'));
+        return;
+      }
+      if (t.closest('#copyPromoTplBtn')) {
+        const promo = `وكالة كاجو للشحن (زينا لايف)
+الباقات تبدأ من 54K كوينزة (${fmt(10000, 10)}) حتى 1M (${fmt(185000, 185)})
+الدفع: MasterCard (${state.mcCard} - ${state.mcHolder})
+واتساب: ${state.whatsapp}`;
+        navigator.clipboard?.writeText(promo).catch(() => {});
+        return showToast('تم نسخ كليشة الوكالة');
+      }
+      const tplBtn = t.closest('.tpl-btn');
+      if (tplBtn) {
+        navigator.clipboard?.writeText(tplBtn.textContent.trim()).catch(() => {});
+        return showToast('تم نسخ قالب الرد');
+      }
+      const copyOrderBtn = t.closest('[data-copy-order]');
+      if (copyOrderBtn) {
+        const item = state.orders[Number(copyOrderBtn.dataset.copyOrder)];
+        if (item) { navigator.clipboard?.writeText(item.msg).catch(() => {}); showToast('تم نسخ الفاتورة'); }
+        return;
+      }
+      if (t.closest('#clearOrdersLogBtn')) {
+        state.orders = [];
+        saveOrders();
+        renderOrdersHistory();
+        return showToast('تم مسح السجل المحلي');
+      }
       if (t.closest('#themeToggleBtn')) { state.theme = state.theme === 'day' ? 'dark' : 'day'; try { localStorage.setItem(THEME_KEY, state.theme); } catch (_) {} return render(); }
       if (t.closest('#btnIQD')) { state.currency = 'IQD'; return render(); }
       if (t.closest('#btnUSD')) { state.currency = 'USD'; return render(); }
@@ -524,6 +666,8 @@
         if (em === state.email && pin === 'LLoo@@9922') {
           $('loginBox').classList.add('hidden');
           $('cardSettingsBox').classList.remove('hidden');
+          $('agentExtrasBox')?.classList.remove('hidden');
+          renderOrdersHistory();
           $('cfgCardNum').value = state.mcCard;
           $('cfgHolder').value = state.mcHolder;
           $('cfgWa').value = state.whatsapp;
@@ -556,6 +700,16 @@
         const uid = $('userIdInput').value.trim();
         if (!uid) return showToast('أدخل User ID أولاً');
         if (!state.receiptFile) return showToast('اختر صورة الإيصال أولاً');
+        if (Date.now() < state.submitCooldownUntil) return showToast('انتظر ثوانٍ قبل إرسال طلب آخر');
+        const pkgCheck = getPkg();
+        const dupSig = `${uid}|${pkgCheck.id}|${pkgCheck.iqd}`;
+        if (state.lastDupSignature === dupSig && $('duplicateWarningBox')?.classList.contains('hidden')) {
+          $('duplicateWarningBox').classList.remove('hidden');
+          return;
+        }
+        state.lastDupSignature = dupSig;
+        $('duplicateWarningBox')?.classList.add('hidden');
+        state.submitCooldownUntil = Date.now() + 5000;
         const pkg = getPkg();
         const createdAt = getCurrentDateTimeText();
         const code = 'AJ-' + Math.floor(1000 + Math.random() * 9000);
@@ -582,6 +736,9 @@
           'الحالة: قيد الانتظار'
         ].join('\n');
         state.lastInvoiceMsg = msg;
+        state.orders.unshift({ code, uid, iqdText, refLast4, createdAt, status: 'pending', msg });
+        saveOrders();
+        renderOrdersHistory();
         $('invoiceCodeText').textContent = code;
         $('invoiceDateTimeText').textContent = createdAt;
         $('bannerWaBtn').href = 'https://wa.me/' + toIntl(state.whatsapp) + '?text=' + encodeURIComponent(msg);
@@ -618,6 +775,20 @@
       };
       reader.readAsDataURL(f);
     });
+    document.addEventListener('change', (e) => {
+      const sel = e.target.closest('.order-status-sel');
+      if (!sel) return;
+      const idx = Number(sel.dataset.orderIdx);
+      if (state.orders[idx]) {
+        state.orders[idx].status = sel.value;
+        saveOrders();
+        showToast('تم تحديث حالة الطلب');
+      }
+    });
+    $('userIdInput')?.addEventListener('input', () => { validateUserId(); state.lastDupSignature = ''; $('duplicateWarningBox')?.classList.add('hidden'); }); // clearDupWarn
+    window.addEventListener('online', updateOfflineBanner);
+    window.addEventListener('offline', updateOfflineBanner);
+    saveOrders();
     updateLiveClock();
     setInterval(updateLiveClock, 1000);
     render();
