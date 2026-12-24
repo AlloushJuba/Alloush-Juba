@@ -91,6 +91,7 @@
       <div id="brandTrigger" class="min-w-0 cursor-pointer select-none">
         <h1 class="text-sm font-black text-white truncate">وكالة علوش جوبا للشحن في زينا لايف</h1>
         <p class="text-[10px] text-slate-400 font-mono" id="headerPhoneText">07819162514 • Xena Live</p>
+        <p class="text-[10px] text-cyan-300 font-mono" id="liveDateTimeText">--/--/---- • --:--</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <div class="inline-flex rounded-lg bg-[#060b11] p-0.5 border border-white/10">
@@ -201,7 +202,10 @@
       </button>
 
       <div id="invoiceBanner" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-2 text-xs flex items-center justify-between gap-2">
-        <span>فاتورة: <strong id="invoiceCodeText" class="font-mono"></strong></span>
+        <div class="leading-tight">
+          <span>فاتورة: <strong id="invoiceCodeText" class="font-mono"></strong></span>
+          <div id="invoiceDateTimeText" class="text-[10px] text-emerald-300/90 font-mono"></div>
+        </div>
         <a id="bannerWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-[#22c55e] text-[#052e16] font-black">واتساب</a>
       </div>
     </section>
@@ -289,6 +293,27 @@
       }
       return PACKAGES.find((p) => p.id === state.selectedPkgId) || PACKAGES[0];
     }
+    function getCurrentDateTimeText() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('ar-IQ', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        timeZone: 'Asia/Baghdad',
+      });
+      const timeStr = now.toLocaleTimeString('ar-IQ', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Baghdad',
+      });
+      return `${dateStr} • ${timeStr}`;
+    }
+    function updateLiveClock() {
+      const el = $('liveDateTimeText');
+      if (el) el.textContent = getCurrentDateTimeText();
+    }
     function render() {
       $('packagesGrid').classList.toggle('is-one-col', state.oneCol);
       $('toggleColsBtn').textContent = state.oneCol ? 'عمود 1' : 'عمودان 2';
@@ -369,7 +394,9 @@
         state.mcHolder = ($('cfgHolder').value || '').trim() || state.mcHolder;
         state.whatsapp = ($('cfgWa').value || '').trim() || state.whatsapp;
         try { localStorage.setItem(CFG_KEY, JSON.stringify({ mcCard: state.mcCard, mcHolder: state.mcHolder, whatsapp: state.whatsapp })); } catch (_) {}
-        render();
+        updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+    render();
         showToast('تم حفظ تفاصيل البطاقة');
         return;
       }
@@ -378,6 +405,7 @@
         if (!uid) return showToast('أدخل User ID أولاً');
         if (!state.receipt) return showToast('ارفع صورة الإيصال أولاً');
         const pkg = getPkg();
+        const createdAt = getCurrentDateTimeText();
         const code = 'AJ-' + Math.floor(1000 + Math.random() * 9000);
         const msg = [
           'فاتورة: ' + code,
@@ -385,9 +413,11 @@
           'الباقة: ' + pkg.label,
           'السعر: ' + fmt(pkg.iqd, pkg.shortK),
           'الدفع: ' + state.payment,
-          'البطاقة: ' + state.mcCard + ' (' + state.mcHolder + ')'
+          'البطاقة: ' + state.mcCard + ' (' + state.mcHolder + ')',
+          'الوقت والتاريخ: ' + createdAt
         ].join('\n');
         $('invoiceCodeText').textContent = code;
+        if ($('invoiceDateTimeText')) $('invoiceDateTimeText').textContent = createdAt;
         $('bannerWaBtn').href = 'https://wa.me/' + toIntl(state.whatsapp) + '?text=' + encodeURIComponent(msg);
         $('invoiceBanner').classList.remove('hidden');
         window.open($('bannerWaBtn').href, '_blank');
