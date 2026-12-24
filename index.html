@@ -485,10 +485,13 @@
       </div>
 
       <div id="pinView" class="p-6 text-center space-y-3">
-        <p class="text-xs text-slate-300">أدخل رمز الدخول الخاص بالوكيل</p>
-        <div class="flex justify-center gap-2">
-          <input id="pinInput" type="password" maxlength="20" placeholder="أدخل الرمز" class="w-44 rounded-xl bg-[#08111a] border border-white/15 px-3 py-2 text-center text-white tracking-wider" />
-          <button id="pinSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-[#e0a82e] text-[#091018] text-xs font-black cursor-pointer">دخول</button>
+        <p class="text-xs text-slate-300">أدخل البريد الإلكتروني ورمز الدخول الخاص بالوكيل</p>
+        <div class="flex flex-col items-center gap-2">
+          <input id="loginEmailInput" type="email" autocomplete="email" placeholder="البريد الإلكتروني للوكيل" class="w-64 max-w-full rounded-xl bg-[#08111a] border border-white/15 px-3 py-2 text-center text-xs text-white" />
+          <div class="flex justify-center gap-2">
+            <input id="pinInput" type="password" maxlength="20" placeholder="أدخل الرمز" class="w-44 rounded-xl bg-[#08111a] border border-white/15 px-3 py-2 text-center text-white tracking-wider" />
+            <button id="pinSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-[#e0a82e] text-[#091018] text-xs font-black cursor-pointer">دخول</button>
+          </div>
         </div>
       </div>
 
@@ -1181,6 +1184,7 @@
     }
 
     function bindEvents() {
+      // Hidden owner-only Agent Queue triggers (5 taps on brand, Ctrl/Alt+Shift+A, ?agent=1, #agent)
       $('brandTrigger')?.addEventListener('click', () => {
         const now = Date.now();
         brandTapTimestamps = brandTapTimestamps.filter((t) => now - t < 3000);
@@ -1189,7 +1193,7 @@
           brandTapTimestamps = [];
           syncAgentVisibility(true);
           openModal('queueModal');
-          showToast('تم إظهار طابور الوكيل (الرمز LLoo@@9922)');
+          showToast('تم إظهار طابور الوكيل (الرمز 1234)');
         }
       });
 
@@ -1203,7 +1207,7 @@
           e.preventDefault();
           syncAgentVisibility(true);
           openModal('queueModal');
-          showToast('تم إظهار طابور الوكيل (الرمز LLoo@@9922)');
+          showToast('تم إظهار طابور الوكيل (الرمز 1234)');
         }
       });
 
@@ -1219,6 +1223,7 @@
         showToast('تم قفل الطابور (الزر ظاهر دائماً)');
       });
 
+      // Event delegation for packages
       const grid = $('packagesGrid');
       if (grid) {
         grid.addEventListener('click', (e) => {
@@ -1241,6 +1246,7 @@
         });
       }
 
+      // Event delegation for payment methods
       document.addEventListener('click', (e) => {
         const payBtn = e.target.closest('.pay-btn');
         if (payBtn) {
@@ -1256,6 +1262,7 @@
         }
       });
 
+      // Queue table status delegation
       const queueRows = $('queueRows');
       if (queueRows) {
         queueRows.addEventListener('change', (e) => {
@@ -1270,6 +1277,7 @@
         });
       }
 
+      // Currency & display toggles
       $('btnIQD')?.addEventListener('click', () => {
         state.currency = 'IQD';
         renderCurrencyButtons();
@@ -1297,6 +1305,7 @@
         syncPackagesUI();
       });
 
+      // User ID controls
       $('useIdBtn')?.addEventListener('click', () => {
         if (!state.lastId) return showToast('لا يوجد معرّف محفوظ');
         if ($('userIdInput')) $('userIdInput').value = state.lastId;
@@ -1310,6 +1319,7 @@
         renderLastId();
       });
 
+      // Custom amount
       $('customIqdInput')?.addEventListener('input', updateCustomCalc);
       $('closeCustomBtn')?.addEventListener('click', () => {
         state.selectedPkgId = 'p1';
@@ -1318,6 +1328,7 @@
         renderSummary();
       });
 
+      // Receipt upload & removal
       $('receiptInput')?.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1337,6 +1348,7 @@
         renderReceiptAttachment();
       });
 
+      // Single merged primary action: Issue Invoice + Share/Send
       $('submitOrderBtn')?.addEventListener('click', async () => {
         const userId = ($('userIdInput')?.value || '').trim();
         if (!userId) {
@@ -1397,6 +1409,7 @@
         }
       });
 
+      // Invoice banner actions
       $('copyInvoiceBtn')?.addEventListener('click', () => {
         const order = getActiveInvoiceOrder();
         if (!order || !hasRequiredReceipt(order)) {
@@ -1434,6 +1447,7 @@
         }
       });
 
+      // Tracker modal
       $('openTrackerBtn')?.addEventListener('click', () => openModal('trackerModal'));
       $('closeTrackerBtn')?.addEventListener('click', () => closeModal('trackerModal'));
 
@@ -1477,8 +1491,12 @@
         window.open(buildWhatsAppUrl(found), '_blank', 'noopener,noreferrer');
       });
 
+      // Agent Queue modal (PIN: 1234)
       $('openQueueBtn')?.addEventListener('click', () => {
         openModal('queueModal');
+        if ($('loginEmailInput') && !$('loginEmailInput').value) {
+          $('loginEmailInput').value = state.email || 'swqxcbfdssawq@gmail.com';
+        }
         if (state.unlocked) {
           $('pinView')?.classList.add('hidden');
           $('queueView')?.classList.remove('hidden');
@@ -1490,7 +1508,14 @@
       $('closeQueueBtn')?.addEventListener('click', () => closeModal('queueModal'));
 
       $('pinSubmitBtn')?.addEventListener('click', () => {
+        const emailVal = ($('loginEmailInput')?.value || '').trim().toLowerCase();
+        const expectedEmail = String(state.email || 'swqxcbfdssawq@gmail.com').trim().toLowerCase();
         const pin = ($('pinInput')?.value || '').trim();
+        if (!emailVal || emailVal !== expectedEmail) {
+          showToast('البريد الإلكتروني للوكيل غير صحيح');
+          $('loginEmailInput')?.focus();
+          return;
+        }
         if (pin === 'LLoo@@9922') {
           state.unlocked = true;
           $('pinView')?.classList.add('hidden');
