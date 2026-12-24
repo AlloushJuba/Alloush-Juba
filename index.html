@@ -118,6 +118,13 @@
         </div>
       </div>
       <input id="userIdInput" type="text" inputmode="numeric" placeholder="أدخل معرف الحساب (User ID) في زينا لايف" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-sm text-white" />
+      <div class="space-y-1">
+        <input id="accountNameInput" type="text" placeholder="اسم الحساب في زينا لايف (صاحب المعرّف)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-sm text-white" />
+        <div class="flex items-center justify-between text-[11px] text-cyan-200/90 px-0.5">
+          <span>الحساب المحدد: <strong id="accountNamePreview" class="text-[#ffe07d]">غير محدد</strong></span>
+          <button id="clearAccountNameBtn" type="button" class="text-slate-400 hover:text-white font-bold">مسح الاسم</button>
+        </div>
+      </div>
     </section>
 
     <section class="space-y-2">
@@ -262,7 +269,9 @@
     const savedCfg = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; } })();
     const state = {
       currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515,
-      email: 'swqxcbfdssawq@gmail.com', lastId: '554444', selectedPkgId: 'p1',
+      email: 'swqxcbfdssawq@gmail.com', lastId: '554444',
+      accountName: (() => { try { return localStorage.getItem('aj_xena_acc_name_v1') || ''; } catch (_) { return ''; } })(),
+      selectedPkgId: 'p1',
       customIqd: null, payment: 'MasterCard', receipt: null,
       mcCard: savedCfg.mcCard || '8783388591',
       mcHolder: savedCfg.mcHolder || 'علي مشتاق نعمه',
@@ -336,6 +345,12 @@
       $('headerPhoneText').textContent = state.whatsapp + ' • Xena Live';
       $('waButton').textContent = 'واتساب ' + state.whatsapp;
       $('waButton').href = 'https://wa.me/' + toIntl(state.whatsapp);
+      if ($('accountNameInput') && document.activeElement !== $('accountNameInput')) {
+        $('accountNameInput').value = state.accountName || '';
+      }
+      if ($('accountNamePreview')) {
+        $('accountNamePreview').textContent = state.accountName ? state.accountName : 'غير محدد';
+      }
     }
 
     document.addEventListener('click', (e) => {
@@ -346,6 +361,13 @@
       if (t.closest('#toggleColsBtn')) { state.oneCol = !state.oneCol; return render(); }
       if (t.closest('#useIdBtn')) { $('userIdInput').value = state.lastId; return showToast('تم إدراج المعرّف'); }
       if (t.closest('#clearIdBtn')) { $('userIdInput').value = ''; state.lastId = ''; $('lastIdText').textContent = 'لا يوجد'; return; }
+      if (t.closest('#clearAccountNameBtn')) {
+        state.accountName = '';
+        if ($('accountNameInput')) $('accountNameInput').value = '';
+        try { localStorage.removeItem('aj_xena_acc_name_v1'); } catch (_) {}
+        render();
+        return showToast('تم مسح اسم الحساب');
+      }
       const pkgBtn = t.closest('.pkg-card');
       if (pkgBtn) {
         state.selectedPkgId = pkgBtn.dataset.pkg;
@@ -407,6 +429,7 @@
         const msg = [
           'فاتورة: ' + code,
           'ID: ' + uid,
+          'اسم الحساب: ' + (state.accountName || ($('accountNameInput')?.value.trim() || 'غير محدد')),
           'الباقة: ' + pkg.label,
           'السعر: ' + fmt(pkg.iqd, pkg.shortK),
           'الدفع: ' + state.payment,
@@ -426,7 +449,12 @@
       $('customCalcText').textContent = 'تقدير: ~' + Math.round((state.customIqd / 10000) * 54) + 'K كوينزة';
       render();
     });
-    $('receiptInput').addEventListener('change', (e) => {
+    $('accountNameInput').addEventListener('input', (e) => {
+      state.accountName = e.target.value.trim();
+      try { localStorage.setItem('aj_xena_acc_name_v1', state.accountName); } catch (_) {}
+      if ($('accountNamePreview')) $('accountNamePreview').textContent = state.accountName || 'غير محدد';
+    });
+        $('receiptInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       state.receipt = f.name;
