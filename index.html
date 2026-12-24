@@ -89,8 +89,8 @@
   <header class="sticky top-0 z-30 bg-[#080d1a]/92 backdrop-blur-md border-b border-cyan-400/20">
     <div class="max-w-md mx-auto px-3 py-2 flex items-center justify-between gap-2">
       <div id="brandTrigger" class="min-w-0 cursor-pointer select-none">
-        <h1 class="text-sm font-black text-white truncate">وكالة علوش جوبا للشحن في زينا لايف</h1>
-        <p class="text-[10px] text-slate-400 font-mono" id="headerPhoneText">07819162514 • Xena Live</p>
+        <h1 class="text-base sm:text-lg font-black text-[#ffe07d] tracking-tight leading-snug">وكالة علوش جوبا للشحن</h1>
+        
         <p class="text-[10px] text-cyan-300 font-mono" id="liveDateTimeText">جاري التحديث...</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -118,13 +118,6 @@
         </div>
       </div>
       <input id="userIdInput" type="text" inputmode="numeric" placeholder="أدخل معرف الحساب (User ID) في زينا لايف" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-sm text-white" />
-      <div class="space-y-1">
-        <input id="accountNameInput" type="text" placeholder="اسم الحساب في زينا لايف (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-sm text-white" />
-        <div class="flex items-center justify-between text-[11px] text-cyan-200/90 px-0.5">
-          <span>الحساب المحدد: <strong id="accountNamePreview" class="text-[#ffe07d]">غير محدد</strong></span>
-          <button id="clearAccountNameBtn" type="button" class="text-slate-400 hover:text-white font-bold">مسح الاسم</button>
-        </div>
-      </div>
     </section>
 
     <section class="space-y-2">
@@ -174,19 +167,22 @@
         <button type="button" data-pay="الرصيد" class="pay-btn py-2 px-2 rounded-xl text-[11px] font-black bg-[#08111f] text-slate-300 border border-white/10">الرصيد</button>
       </div>
 
+      <!-- بطاقة الماستر كارد الرسمية للوكالة (قابلة للتعديل في إعدادات الوكيل) -->
       <div id="mastercardDetailsBox" class="mc-box p-3 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <div class="font-black text-[#f5b727] text-sm">ماستر كارد (MasterCard) فقط</div>
           <button id="copyCardBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]/50 text-[11px] font-black">نسخ البطاقة</button>
         </div>
         <p class="leading-relaxed text-slate-100 font-semibold">
-          البطاقة: <span id="mcCardNumber" class="font-mono font-black text-sky-300" dir="ltr">8783388591</span>
-          — الاسم: <span id="mcHolderName" class="font-black text-white">علي مشتاق نعمه</span>.
+          البطاقة: <span id="mcCardNumber" class="font-mono font-black text-sky-300" dir="ltr">1304257429</span>
+          — الاسم: <span id="mcHolderName" class="font-black text-white">علوش جوبا</span>
+         .
           بعد تأكيد الطلب، أرسل لقطة كاملة واضحة للتحويل عبر واتساب إلى الرقم
           <span id="mcWaNumber" class="font-mono font-black text-sky-300" dir="ltr">07819162514</span>.
         </p>
       </div>
 
+      <!-- تنبيه التحقق من التحويل -->
       <div class="verify-box p-2.5 text-xs leading-relaxed text-slate-100">
         <span class="font-black text-cyan-200">تنبيه التحقق من التحويل:</span>
         يتم تنفيذ الشحن بعد مطابقة وصول المبلغ الفعلي والتوقيت في كشف البطاقة.
@@ -194,33 +190,23 @@
 
       <input id="refInput" type="text" placeholder="آخر 4 أرقام لبطاقة MasterCard (اختياري)" class="w-full rounded-xl bg-[#0c1320] border border-white/15 px-3 py-2.5 text-xs text-[#e5e7eb]" />
 
-      <div class="rounded-xl bg-[#08111f]/90 border border-dashed border-[#f5b727]/50 p-2.5 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <label for="receiptInput" class="text-xs font-extrabold text-cyan-200 cursor-pointer truncate">
-            رفع صورة الإيصال <span id="receiptFileName" class="text-amber-300">(مطلوب قبل الإصدار)</span>
-          </label>
-          <button id="pickReceiptBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]/50 text-[11px] font-black shrink-0">اختيار صورة</button>
-          <input id="receiptInput" type="file" accept="image/*" class="hidden" />
-        </div>
-        <img id="receiptPreviewImg" alt="معاينة الإيصال" class="hidden w-full max-h-44 object-contain rounded-lg border border-white/10 bg-black/40" />
-        <div id="uploadStatusText" class="text-[11px] text-slate-300"></div>
+      <div class="rounded-xl bg-[#08111f]/90 border border-dashed border-[#f5b727]/50 p-2.5 flex items-center justify-between gap-2">
+        <label for="receiptInput" class="text-xs font-extrabold text-cyan-200 cursor-pointer truncate">
+          رفع صورة الإيصال <span id="receiptFileName" class="text-amber-300">(مطلوب قبل الإصدار)</span>
+        </label>
+        <input id="receiptInput" type="file" accept="image/*" class="hidden" />
       </div>
 
       <button id="submitOrderBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-[#f59e0b] via-[#f5b727] to-[#f5b727] text-[#07101d] font-black text-sm">
-        تأكيد الطلب ومشاركة الإيصال
+        تأكيد الطلب وإصدار رقم العملية
       </button>
 
-      <div id="invoiceBanner" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-2 text-xs space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="leading-tight">
-            <span>فاتورة: <strong id="invoiceCodeText" class="font-mono"></strong></span>
-            <div id="invoiceDateTimeText" class="text-[10px] text-emerald-300/90 font-mono"></div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="copyInvoiceBtn" type="button" class="px-2 py-1 rounded-md bg-white/15 text-white font-bold">نسخ</button>
-            <a id="bannerWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-[#22c55e] text-[#052e16] font-black">واتساب</a>
-          </div>
+      <div id="invoiceBanner" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-2 text-xs flex items-center justify-between gap-2">
+        <div class="leading-tight">
+          <span>فاتورة: <strong id="invoiceCodeText" class="font-mono"></strong></span>
+          <div id="invoiceDateTimeText" class="text-[10px] text-emerald-300/90 font-mono"></div>
         </div>
+        <a id="bannerWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-[#22c55e] text-[#052e16] font-black">واتساب</a>
       </div>
     </section>
   </main>
@@ -239,7 +225,7 @@
   </div>
 
   <div id="queueModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3">
-    <div class="w-full max-w-md rounded-2xl glass-panel border-[#f5b727]/40 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl glass-panel border-[#f5b727]/40 p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-black text-[#ffe07d]">إعدادات ودخول الوكيل</h3>
         <button id="closeQueueBtn" type="button" class="text-slate-300 text-lg font-bold">×</button>
@@ -250,14 +236,11 @@
         <button id="pinSubmitBtn" type="button" class="w-full py-2 rounded-xl bg-[#f5b727] text-[#091018] text-xs font-black">دخول</button>
       </div>
       <div id="cardSettingsBox" class="hidden space-y-2 pt-2 border-t border-white/10 text-xs">
-        <div class="font-black text-[#ffe07d]">تعديل تفاصيل البطاقة والرفع المجاني</div>
+        <div class="font-black text-[#ffe07d]">تعديل تفاصيل بطاقة الماستر كارد</div>
         <input id="cfgCardNum" type="text" placeholder="رقم البطاقة" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
         <input id="cfgHolder" type="text" placeholder="اسم صاحب البطاقة" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5" />
         <input id="cfgWa" type="text" placeholder="رقم واتساب" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
-        <input id="cfgCloudName" type="text" placeholder="Cloudinary Cloud Name (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
-        <input id="cfgCloudPreset" type="text" placeholder="Cloudinary Unsigned Preset (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
-        <input id="cfgImgbbKey" type="text" placeholder="imgbb API Key (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
-        <button id="saveCardCfgBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-400 text-slate-950 font-black">حفظ الإعدادات</button>
+        <button id="saveCardCfgBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-400 text-slate-950 font-black">حفظ تفاصيل البطاقة</button>
       </div>
     </div>
   </div>
@@ -275,20 +258,15 @@
       { id: 'p9', label: '500K كوينزة', iqd: 92000, shortK: 92 },
       { id: 'p10', label: '1M كوينزة', iqd: 185000, shortK: 185 },
     ];
-    const CFG_KEY = 'aj_xena_mc_cfg_v8';
+    const CFG_KEY = 'aj_xena_mc_cfg_v2';
     const savedCfg = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; } })();
     const state = {
       currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515,
-      email: 'swqxcbfdssawq@gmail.com', lastId: '554444',
-      accountName: (() => { try { return localStorage.getItem('aj_xena_acc_name_v1') || ''; } catch (_) { return ''; } })(),
-      selectedPkgId: 'p1', customIqd: null, payment: 'MasterCard',
-      receiptFile: null, receiptName: '', lastInvoiceMsg: '',
-      mcCard: savedCfg.mcCard || '8783388591',
-      mcHolder: savedCfg.mcHolder || 'علي مشتاق نعمه',
+      email: 'swqxcbfdssawq@gmail.com', lastId: '554444', selectedPkgId: 'p1',
+      customIqd: null, payment: 'MasterCard', receipt: null,
+      mcCard: savedCfg.mcCard || '1304257429',
+      mcHolder: savedCfg.mcHolder || 'علوش جوبا',
       whatsapp: savedCfg.whatsapp || '07819162514',
-      cloudName: savedCfg.cloudName || '',
-      cloudPreset: savedCfg.cloudPreset || '',
-      imgbbKey: savedCfg.imgbbKey || '',
     };
     const $ = (id) => document.getElementById(id);
 
@@ -355,59 +333,11 @@
       $('mcCardNumber').textContent = state.mcCard;
       $('mcHolderName').textContent = state.mcHolder;
       $('mcWaNumber').textContent = state.whatsapp;
-      $('headerPhoneText').textContent = state.whatsapp + ' • Xena Live';
       $('waButton').textContent = 'واتساب ' + state.whatsapp;
       $('waButton').href = 'https://wa.me/' + toIntl(state.whatsapp);
-      if ($('accountNameInput') && document.activeElement !== $('accountNameInput')) {
-        $('accountNameInput').value = state.accountName || '';
-      }
-      if ($('accountNamePreview')) {
-        $('accountNamePreview').textContent = state.accountName || 'غير محدد';
-      }
-    }
-    async function uploadReceiptFree(file) {
-      if (state.cloudName && state.cloudPreset) {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('upload_preset', state.cloudPreset);
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(state.cloudName)}/image/upload`, { method: 'POST', body: fd });
-        if (!res.ok) throw new Error('Cloudinary upload failed');
-        const data = await res.json();
-        return data.secure_url || data.url || '';
-      }
-      if (state.imgbbKey) {
-        const base64 = await new Promise((resolve, reject) => {
-          const r = new FileReader();
-          r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
-          r.onerror = reject;
-          r.readAsDataURL(file);
-        });
-        const fd = new FormData();
-        fd.append('key', state.imgbbKey);
-        fd.append('image', base64);
-        const res = await fetch('https://api.imgbb.com/1/upload', { method: 'POST', body: fd });
-        if (!res.ok) throw new Error('imgbb upload failed');
-        const data = await res.json();
-        return (data && data.data && (data.data.url || data.data.display_url)) || '';
-      }
-      return '';
-    }
-    async function shareReceiptAndInvoice(file, msg, waUrl) {
-      if (navigator.share && file) {
-        try {
-          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: 'فاتورة وإيصال وكالة علوش جوبا', text: msg, files: [file] });
-            return 'shared';
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return 'cancelled';
-        }
-      }
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-      return 'wa';
     }
 
-    document.addEventListener('click', async (e) => {
+    document.addEventListener('click', (e) => {
       const t = e.target;
       if (t.closest('#btnIQD')) { state.currency = 'IQD'; return render(); }
       if (t.closest('#btnUSD')) { state.currency = 'USD'; return render(); }
@@ -415,21 +345,6 @@
       if (t.closest('#toggleColsBtn')) { state.oneCol = !state.oneCol; return render(); }
       if (t.closest('#useIdBtn')) { $('userIdInput').value = state.lastId; return showToast('تم إدراج المعرّف'); }
       if (t.closest('#clearIdBtn')) { $('userIdInput').value = ''; state.lastId = ''; $('lastIdText').textContent = 'لا يوجد'; return; }
-      if (t.closest('#clearAccountNameBtn')) {
-        state.accountName = '';
-        if ($('accountNameInput')) $('accountNameInput').value = '';
-        try { localStorage.removeItem('aj_xena_acc_name_v1'); } catch (_) {}
-        return render();
-      }
-      if (t.closest('#pickReceiptBtn')) { $('receiptInput')?.click(); return; }
-      if (t.closest('#copyInvoiceBtn')) {
-        if (state.lastInvoiceMsg) { navigator.clipboard?.writeText(state.lastInvoiceMsg).catch(() => {}); showToast('تم نسخ الفاتورة'); }
-        return;
-      }
-      if (t.closest('#copyCardBtn')) {
-        navigator.clipboard?.writeText(`البطاقة: ${state.mcCard} | الاسم: ${state.mcHolder}`).catch(() => {});
-        return showToast('تم نسخ بيانات البطاقة');
-      }
       const pkgBtn = t.closest('.pkg-card');
       if (pkgBtn) {
         state.selectedPkgId = pkgBtn.dataset.pkg;
@@ -438,8 +353,12 @@
       }
       const payBtn = t.closest('.pay-btn');
       if (payBtn) { state.payment = payBtn.dataset.pay; return render(); }
+      if (t.closest('#copyCardBtn')) {
+        const txt = `البطاقة: ${state.mcCard} | الاسم: ${state.mcHolder}`;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        return showToast('تم نسخ بيانات البطاقة');
+      }
       if (t.closest('#closeCustomBtn')) { state.selectedPkgId = 'p1'; $('customBox').classList.add('hidden'); return render(); }
-
       if (t.closest('#openTrackerBtn')) { $('trackerModal').classList.remove('hidden'); $('trackerModal').classList.add('flex'); return; }
       if (t.closest('#closeTrackerBtn')) { $('trackerModal').classList.add('hidden'); $('trackerModal').classList.remove('flex'); return; }
       if (t.closest('#trackWaDispatchBtn')) {
@@ -449,9 +368,6 @@
       }
       if (t.closest('#openQueueBtn')) {
         $('loginEmailInput').value = '';
-        $('pinInput').value = '';
-        $('loginBox').classList.remove('hidden');
-        $('cardSettingsBox').classList.add('hidden');
         $('queueModal').classList.remove('hidden'); $('queueModal').classList.add('flex');
         return;
       }
@@ -465,9 +381,6 @@
           $('cfgCardNum').value = state.mcCard;
           $('cfgHolder').value = state.mcHolder;
           $('cfgWa').value = state.whatsapp;
-          $('cfgCloudName').value = state.cloudName;
-          $('cfgCloudPreset').value = state.cloudPreset;
-          $('cfgImgbbKey').value = state.imgbbKey;
           showToast('تم فتح إعدادات الوكيل');
         } else showToast('بيانات الدخول غير صحيحة');
         return;
@@ -476,59 +389,39 @@
         state.mcCard = ($('cfgCardNum').value || '').trim() || state.mcCard;
         state.mcHolder = ($('cfgHolder').value || '').trim() || state.mcHolder;
         state.whatsapp = ($('cfgWa').value || '').trim() || state.whatsapp;
-        state.cloudName = ($('cfgCloudName').value || '').trim();
-        state.cloudPreset = ($('cfgCloudPreset').value || '').trim();
-        state.imgbbKey = ($('cfgImgbbKey').value || '').trim();
-        try {
-          localStorage.setItem(CFG_KEY, JSON.stringify({
-            mcCard: state.mcCard, mcHolder: state.mcHolder, whatsapp: state.whatsapp,
-            cloudName: state.cloudName, cloudPreset: state.cloudPreset, imgbbKey: state.imgbbKey
-          }));
-        } catch (_) {}
-        render();
-        showToast('تم حفظ الإعدادات');
+        try { localStorage.setItem(CFG_KEY, JSON.stringify({ mcCard: state.mcCard, mcHolder: state.mcHolder, whatsapp: state.whatsapp })); } catch (_) {}
+        updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+    render();
+        showToast('تم حفظ تفاصيل البطاقة');
         return;
       }
-
       if (t.closest('#submitOrderBtn')) {
         const uid = $('userIdInput').value.trim();
         if (!uid) return showToast('أدخل User ID أولاً');
-        if (!state.receiptFile) return showToast('اختر صورة الإيصال أولاً');
+        if (!state.receipt) return showToast('ارفع صورة الإيصال أولاً');
         const pkg = getPkg();
         const createdAt = getCurrentDateTimeText();
         const code = 'AJ-' + Math.floor(1000 + Math.random() * 9000);
-        const accountName = state.accountName || ($('accountNameInput')?.value.trim() || 'غير محدد');
-        const refLast4 = ($('refInput')?.value.trim() || 'غير مذكور');
-        const usdApprox = '$' + (pkg.iqd / state.fxRate).toFixed(2);
-        const iqdText = Number(pkg.iqd).toLocaleString('en-US') + ' د.ع';
-        let uploadedUrl = '';
-        try { uploadedUrl = await uploadReceiptFree(state.receiptFile); } catch (_) { uploadedUrl = ''; }
-        const receiptLine = uploadedUrl ? 'مرفق الإيصال (مرفوع): ' + uploadedUrl : 'مرفق الإيصال: ' + state.receiptName;
         const msg = [
-          'تنبيه: توجد عملية شحن كوينزات جديدة بانتظار التحقق والتأكيد.',
-          'الوكالة: وكالة علوش جوبا للشحن في زينا لايف',
-          'رقم الفاتورة: ' + code,
-          'معرف الحساب (User ID): ' + uid,
-          'اسم الحساب: ' + accountName,
+          'فاتورة: ' + code,
+          'ID: ' + uid,
           'الباقة: ' + pkg.label,
-          'طريقة الدفع: ' + state.payment,
-          'الإجمالي: ' + iqdText + ' (~' + usdApprox + ' USD)',
-          'بطاقة الاستلام: ' + state.mcCard + ' (' + state.mcHolder + ')',
-          'آخر 4 أرقام / مرجع: ' + refLast4,
-          receiptLine,
-          'الوقت والتاريخ (بغداد): ' + createdAt,
-          'الحالة: قيد الانتظار'
+          'السعر: ' + fmt(pkg.iqd, pkg.shortK),
+          'الدفع: ' + state.payment,
+          'البطاقة: ' + state.mcCard + ' (' + state.mcHolder + ')',
+          'الوقت والتاريخ: ' + createdAt
         ].join('\n');
-        state.lastInvoiceMsg = msg;
         $('invoiceCodeText').textContent = code;
-        $('invoiceDateTimeText').textContent = createdAt;
+        if ($('invoiceDateTimeText')) $('invoiceDateTimeText').textContent = createdAt;
         $('bannerWaBtn').href = 'https://wa.me/' + toIntl(state.whatsapp) + '?text=' + encodeURIComponent(msg);
         $('invoiceBanner').classList.remove('hidden');
-        const mode = await shareReceiptAndInvoice(state.receiptFile, msg, $('bannerWaBtn').href);
-        if ($('uploadStatusText')) {
-          $('uploadStatusText').textContent = mode === 'shared'
-            ? 'تمت مشاركة الفاتورة والصورة مباشرة.'
-            : 'تم فتح واتساب — استخدم زر «نسخ» إذا احتجت لصق النص.';
+        const shareMode = await shareReceiptAndInvoice(state.receiptFile, msg, $('bannerWaBtn').href);
+        if (shareMode === 'shared') {
+          if ($('uploadStatusText')) $('uploadStatusText').textContent = 'تمت مشاركة الفاتورة والصورة مباشرة.';
+          showToast('تمت مشاركة الفاتورة والإيصال');
+        } else if (shareMode === 'cancelled') {
+          if ($('uploadStatusText')) $('uploadStatusText').textContent = 'تم إلغاء المشاركة — يمكنك فتح واتساب أو نسخ الفاتورة من الشريط أدناه.';
         }
       }
     });
@@ -538,23 +431,11 @@
       $('customCalcText').textContent = 'تقدير: ~' + Math.round((state.customIqd / 10000) * 54) + 'K كوينزة';
       render();
     });
-    $('accountNameInput').addEventListener('input', (e) => {
-      state.accountName = e.target.value.trim();
-      try { localStorage.setItem('aj_xena_acc_name_v1', state.accountName); } catch (_) {}
-      if ($('accountNamePreview')) $('accountNamePreview').textContent = state.accountName || 'غير محدد';
-    });
     $('receiptInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      state.receiptFile = f;
-      state.receiptName = f.name;
+      state.receipt = f.name;
       $('receiptFileName').textContent = f.name;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = $('receiptPreviewImg');
-        if (img) { img.src = reader.result; img.classList.remove('hidden'); }
-      };
-      reader.readAsDataURL(f);
     });
     updateLiveClock();
     setInterval(updateLiveClock, 1000);
