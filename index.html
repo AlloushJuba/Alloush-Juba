@@ -402,7 +402,7 @@
       <div id="pinView" class="p-6 text-center space-y-3">
         <p class="text-xs text-slate-300">أدخل البريد الإلكتروني ورمز الدخول الخاص بالوكيل</p>
         <div class="flex flex-col items-center gap-2">
-          <input id="loginEmailInput" type="email" autocomplete="email" placeholder="البريد الإلكتروني للوكيل" class="w-64 max-w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-xs text-white" />
+          <input id="loginEmailInput" type="email" autocomplete="off" readonly placeholder="البريد الإلكتروني للوكيل" class="w-64 max-w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-xs text-white" />
           <div class="flex justify-center gap-2">
             <input id="pinInput" type="password" maxlength="20" placeholder="أدخل الرمز" class="w-44 rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-white tracking-wider" />
             <button id="pinSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-[#f5b727] text-[#091018] text-xs font-black cursor-pointer">دخول</button>
@@ -788,7 +788,8 @@
         `ملاحظة الدفع: ${order.ref || 'سيتم إرفاق صورة الإيصال في واتساب'}`,
         order.receiptName ? `مرفق الإيصال: محفوظ في الفاتورة داخل الموقع (${order.receiptName})` : 'مرفق الإيصال: غير مرفق بعد',
         `الحالة: ${order.status || 'قيد الانتظار'}`,
-      ].filter(Boolean).join('\n');
+      ].filter(Boolean).join('
+');
     }
 
     const buildWhatsAppUrl = (order) => `https://wa.me/${toIntlIraqPhone(state.whatsapp)}?text=${encodeURIComponent(buildWhatsAppMessage(order))}`;
@@ -973,7 +974,12 @@
 
       $('openQueueBtn')?.addEventListener('click', () => {
         openModal('queueModal');
-        if ($('loginEmailInput') && !$('loginEmailInput').value) $('loginEmailInput').value = state.email || 'swqxcbfdssawq@gmail.com';
+        const emailEl = $('loginEmailInput');
+        if (emailEl) {
+          emailEl.value = '';
+          emailEl.setAttribute('readonly', 'readonly');
+          setTimeout(() => emailEl.removeAttribute('readonly'), 150);
+        }
         if (state.unlocked) { $('pinView')?.classList.add('hidden'); $('queueView')?.classList.remove('hidden'); renderQueueTable(); renderBalanceRatesEditor(); }
       });
       $('closeQueueBtn')?.addEventListener('click', () => closeModal('queueModal'));
@@ -1009,7 +1015,8 @@
       $('exportCsvBtn')?.addEventListener('click', () => {
         const header = 'invoice,userId,label,payment,iqd,status,receiptName';
         const rows = state.orders.map((o) => [o.invoice, o.userId, o.label, o.payment, o.iqd, o.status, o.receiptName || ''].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
-        downloadFile([header, ...rows].join('\n'), 'alloush-juba-orders.csv', 'text/csv;charset=utf-8');
+        downloadFile([header, ...rows].join('
+'), 'alloush-juba-orders.csv', 'text/csv;charset=utf-8');
       });
     }
 
