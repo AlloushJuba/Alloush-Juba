@@ -81,6 +81,60 @@
       background: #0f2436; color: #f8fafc; border: 1px solid rgba(245, 183, 39, 0.7);
       padding: 8px 16px; border-radius: 12px; font-size: 12px; font-weight: 800;
     }
+
+    body.day-mode {
+      background:
+        radial-gradient(circle at 12% 4%, rgba(245, 183, 39, 0.25), transparent 40%),
+        radial-gradient(circle at 88% 8%, rgba(14, 165, 233, 0.14), transparent 45%),
+        linear-gradient(180deg, #f8fafc 0%, #eef4fb 55%, #e2ecf7 100%) !important;
+      color: #0f172a !important;
+    }
+    body.day-mode header {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    body.day-mode #brandTrigger h1 { color: #92400e !important; }
+    body.day-mode #brandTrigger p { color: #0369a1 !important; }
+    body.day-mode .glass-panel {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      color: #0f172a !important;
+    }
+    body.day-mode .pkg-card {
+      background: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%) !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      color: #0f172a !important;
+    }
+    body.day-mode .pkg-card span.text-white,
+    body.day-mode h2.text-white,
+    body.day-mode h3.text-white,
+    body.day-mode .text-slate-200,
+    body.day-mode .text-slate-100 { color: #0f172a !important; }
+    body.day-mode .pkg-card.is-selected {
+      border-color: #d97706 !important;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25), 0 8px 18px rgba(15, 23, 42, 0.12) !important;
+    }
+    body.day-mode .mc-box {
+      background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%) !important;
+      border-color: #d97706 !important;
+      color: #1e293b !important;
+    }
+    body.day-mode .verify-box {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%) !important;
+      border-color: #0284c7 !important;
+      color: #0f172a !important;
+    }
+    body.day-mode input, body.day-mode select, body.day-mode textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: rgba(15, 23, 42, 0.22) !important;
+    }
+    body.day-mode .pay-btn:not([class*="border-[#f5b727]"]) {
+      background-color: #f1f5f9 !important;
+      color: #334155 !important;
+      border-color: rgba(15, 23, 42, 0.15) !important;
+    }
+
   </style>
 </head>
 <body class="pb-28">
@@ -97,6 +151,7 @@
           <button id="btnIQD" type="button" class="px-2 py-1 rounded-md text-[11px] font-black bg-[#f5b727] text-[#091018]">IQD</button>
           <button id="btnUSD" type="button" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-300">USD</button>
         </div>
+        <button id="themeToggleBtn" type="button" class="px-2 py-1.5 rounded-lg bg-white/10 text-amber-200 border border-white/15 text-[11px] font-extrabold" title="تبديل الوضع النهاري والليلي">ليلي</button>
         <button id="openTrackerBtn" type="button" class="px-2 py-1.5 rounded-lg bg-white/10 text-cyan-200 text-[11px] font-extrabold">تتبع</button>
         <button id="openQueueBtn" type="button" class="px-2 py-1.5 rounded-lg bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]/40 text-[11px] font-extrabold">
           الوكيل <span id="pendingCount" class="font-mono">0</span>
@@ -274,6 +329,7 @@
       { id: 'p10', label: '1M كوينزة', iqd: 185000, shortK: 185 },
     ];
     const CFG_KEY = 'aj_xena_mc_cfg_v11';
+    const THEME_KEY = 'aj_xena_theme_v1';
     const savedCfg = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; } })();
     const state = {
       currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515,
@@ -287,6 +343,7 @@
       cloudName: savedCfg.cloudName || '',
       cloudPreset: savedCfg.cloudPreset || '',
       imgbbKey: savedCfg.imgbbKey || '',
+      theme: (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) { return 'dark'; } })(),
     };
     const $ = (id) => document.getElementById(id);
 
@@ -331,7 +388,14 @@
       const el = $('liveDateTimeText');
       if (el) el.textContent = getCurrentDateTimeText();
     }
+    function applyTheme() {
+      const isDay = state.theme === 'day';
+      document.body.classList.toggle('day-mode', isDay);
+      const btn = $('themeToggleBtn');
+      if (btn) btn.textContent = isDay ? 'نهاري' : 'ليلي';
+    }
     function render() {
+      applyTheme();
       $('packagesGrid').classList.toggle('is-one-col', state.oneCol);
       $('toggleColsBtn').textContent = state.oneCol ? 'عمود 1' : 'عمودان 2';
       $('toggleFormatBtn').textContent = state.shortIqd ? 'بالألف' : 'كامل (د.ع)';
@@ -406,6 +470,7 @@
 
     document.addEventListener('click', async (e) => {
       const t = e.target;
+      if (t.closest('#themeToggleBtn')) { state.theme = state.theme === 'day' ? 'dark' : 'day'; try { localStorage.setItem(THEME_KEY, state.theme); } catch (_) {} return render(); }
       if (t.closest('#btnIQD')) { state.currency = 'IQD'; return render(); }
       if (t.closest('#btnUSD')) { state.currency = 'USD'; return render(); }
       if (t.closest('#toggleFormatBtn')) { state.shortIqd = !state.shortIqd; return render(); }
