@@ -60,6 +60,17 @@
       background: linear-gradient(160deg, rgba(22, 37, 66, 0.94) 0%, rgba(13, 23, 43, 0.97) 100%);
       border: 1px solid rgba(125, 211, 252, 0.2);
     }
+    .mc-box {
+      background: linear-gradient(160deg, rgba(24, 43, 82, 0.96) 0%, rgba(12, 22, 46, 0.98) 100%);
+      border: 1.5px solid rgba(245, 183, 39, 0.72);
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .verify-box {
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.45) 0%, rgba(15, 23, 42, 0.92) 100%);
+      border: 1.5px solid rgba(34, 211, 238, 0.55);
+      border-radius: 12px;
+    }
     .wa-pill {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 40;
       background: var(--wa-green); color: #052e16; font-weight: 900; font-size: 13px;
@@ -142,14 +153,38 @@
     </section>
 
     <section class="rounded-2xl glass-panel p-3 space-y-2.5">
-      <div class="flex items-center justify-between text-xs border-b border-white/10 pb-1.5 gap-2">
-        <span id="summaryCoins" class="font-black text-white truncate">54K كوينزة</span>
-        <span id="summaryPrice" class="font-black text-[#f5b727] shrink-0">10,000 د.ع • MasterCard</span>
+      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#f5b727] text-[#091018] font-black text-xs">3</span>
+          <h2 class="text-sm font-black text-white">طريقة الدفع</h2>
+        </div>
+        <span id="summaryPrice" class="text-xs font-black text-[#f5b727] shrink-0">10,000 د.ع • MasterCard</span>
       </div>
 
       <div class="grid grid-cols-2 gap-1.5">
         <button type="button" data-pay="MasterCard" class="pay-btn py-2 px-2 rounded-xl text-[11px] font-black bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]">MasterCard</button>
         <button type="button" data-pay="الرصيد" class="pay-btn py-2 px-2 rounded-xl text-[11px] font-black bg-[#08111f] text-slate-300 border border-white/10">الرصيد</button>
+      </div>
+
+      <!-- بطاقة الماستر كارد الرسمية للوكالة (قابلة للتعديل في إعدادات الوكيل) -->
+      <div id="mastercardDetailsBox" class="mc-box p-3 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-black text-[#f5b727] text-sm">ماستر كارد (MasterCard) فقط</div>
+          <button id="copyCardBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]/50 text-[11px] font-black">نسخ البطاقة</button>
+        </div>
+        <p class="leading-relaxed text-slate-100 font-semibold">
+          البطاقة: <span id="mcCardNumber" class="font-mono font-black text-sky-300" dir="ltr">1304257429</span>
+          — الاسم: <span id="mcHolderName" class="font-black text-white">علوش جوبا</span>
+         .
+          بعد تأكيد الطلب، أرسل لقطة كاملة واضحة للتحويل عبر واتساب إلى الرقم
+          <span id="mcWaNumber" class="font-mono font-black text-sky-300" dir="ltr">07819162514</span>.
+        </p>
+      </div>
+
+      <!-- تنبيه التحقق من التحويل -->
+      <div class="verify-box p-2.5 text-xs leading-relaxed text-slate-100">
+        <span class="font-black text-cyan-200">تنبيه التحقق من التحويل:</span>
+        يتم تنفيذ الشحن بعد مطابقة وصول المبلغ الفعلي والتوقيت في كشف البطاقة.
       </div>
 
       <input id="refInput" type="text" placeholder="آخر 4 أرقام لبطاقة MasterCard (اختياري)" class="w-full rounded-xl bg-[#0c1320] border border-white/15 px-3 py-2.5 text-xs text-[#e5e7eb]" />
@@ -161,8 +196,8 @@
         <input id="receiptInput" type="file" accept="image/*" class="hidden" />
       </div>
 
-      <button id="submitOrderBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-[#f59e0b] via-[#f5b727] to-[#22d3ee] text-[#07101d] font-black text-sm">
-        إصدار الفاتورة وإرسالها
+      <button id="submitOrderBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-[#f59e0b] via-[#f5b727] to-[#f5b727] text-[#07101d] font-black text-sm">
+        تأكيد الطلب وإصدار رقم العملية
       </button>
 
       <div id="invoiceBanner" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-2 text-xs flex items-center justify-between gap-2">
@@ -188,13 +223,21 @@
   <div id="queueModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3">
     <div class="w-full max-w-md rounded-2xl glass-panel border-[#f5b727]/40 p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-[#ffe07d]">دخول الوكيل</h3>
+        <h3 class="text-sm font-black text-[#ffe07d]">إعدادات ودخول الوكيل</h3>
         <button id="closeQueueBtn" type="button" class="text-slate-300 text-lg font-bold">×</button>
       </div>
-      <input id="loginEmailInput" type="email" autocomplete="off" placeholder="البريد الإلكتروني للوكيل" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-xs text-white" />
-      <input id="pinInput" type="password" placeholder="أدخل الرمز" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-xs text-white" />
-      <button id="pinSubmitBtn" type="button" class="w-full py-2 rounded-xl bg-[#f5b727] text-[#091018] text-xs font-black">دخول</button>
-      <div id="queueStatusMsg" class="text-xs text-emerald-300 hidden">تم فتح الطابور.</div>
+      <div id="loginBox" class="space-y-2">
+        <input id="loginEmailInput" type="email" autocomplete="off" placeholder="البريد الإلكتروني للوكيل" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-xs text-white" />
+        <input id="pinInput" type="password" placeholder="أدخل الرمز" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-xs text-white" />
+        <button id="pinSubmitBtn" type="button" class="w-full py-2 rounded-xl bg-[#f5b727] text-[#091018] text-xs font-black">دخول</button>
+      </div>
+      <div id="cardSettingsBox" class="hidden space-y-2 pt-2 border-t border-white/10 text-xs">
+        <div class="font-black text-[#ffe07d]">تعديل تفاصيل بطاقة الماستر كارد</div>
+        <input id="cfgCardNum" type="text" placeholder="رقم البطاقة" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
+        <input id="cfgHolder" type="text" placeholder="اسم صاحب البطاقة" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5" />
+        <input id="cfgWa" type="text" placeholder="رقم واتساب" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
+        <button id="saveCardCfgBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-400 text-slate-950 font-black">حفظ تفاصيل البطاقة</button>
+      </div>
     </div>
   </div>
 
@@ -211,7 +254,16 @@
       { id: 'p9', label: '500K كوينزة', iqd: 92000, shortK: 92 },
       { id: 'p10', label: '1M كوينزة', iqd: 185000, shortK: 185 },
     ];
-    const state = { currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515, whatsapp: '07819162514', email: 'swqxcbfdssawq@gmail.com', lastId: '554444', selectedPkgId: 'p1', customIqd: null, payment: 'MasterCard', receipt: null };
+    const CFG_KEY = 'aj_xena_mc_cfg_v1';
+    const savedCfg = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; } })();
+    const state = {
+      currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515,
+      email: 'swqxcbfdssawq@gmail.com', lastId: '554444', selectedPkgId: 'p1',
+      customIqd: null, payment: 'MasterCard', receipt: null,
+      mcCard: savedCfg.mcCard || '1304257429',
+      mcHolder: savedCfg.mcHolder || 'علوش جوبا',
+      whatsapp: savedCfg.whatsapp || '07819162514',
+    };
     const $ = (id) => document.getElementById(id);
 
     function showToast(msg) {
@@ -219,8 +271,13 @@
       el.textContent = msg; el.classList.remove('hidden');
       clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
     }
-    window.addEventListener('error', (e) => showToast('خطأ JS: ' + (e.message || 'غير معروف')));
-
+    function toIntl(raw) {
+      const d = String(raw || '').replace(/\D+/g, '');
+      if (!d) return '9647819162514';
+      if (d.startsWith('964')) return d;
+      if (d.startsWith('0')) return '964' + d.slice(1);
+      return '964' + d;
+    }
     function fmt(iqd, shortK) {
       if (state.currency === 'USD') return '$' + (iqd / state.fxRate).toFixed(2);
       return state.shortIqd ? (shortK || Math.round(iqd / 1000)) + ' ألف د.ع' : Number(iqd).toLocaleString('en-US') + ' د.ع';
@@ -245,12 +302,18 @@
         if (pkg) card.querySelector('.pkg-price').textContent = fmt(pkg.iqd, pkg.shortK);
       });
       const pkg = getPkg();
-      $('summaryCoins').textContent = pkg.label;
       $('summaryPrice').textContent = fmt(pkg.iqd, pkg.shortK) + ' • ' + state.payment;
       document.querySelectorAll('.pay-btn').forEach((b) => {
         const active = b.dataset.pay === state.payment;
         b.className = active ? 'pay-btn py-2 px-2 rounded-xl text-[11px] font-black bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]' : 'pay-btn py-2 px-2 rounded-xl text-[11px] font-black bg-[#08111f] text-slate-300 border border-white/10';
       });
+      $('mastercardDetailsBox').classList.toggle('hidden', state.payment !== 'MasterCard');
+      $('mcCardNumber').textContent = state.mcCard;
+      $('mcHolderName').textContent = state.mcHolder;
+      $('mcWaNumber').textContent = state.whatsapp;
+      $('headerPhoneText').textContent = state.whatsapp + ' • Xena Live';
+      $('waButton').textContent = 'واتساب ' + state.whatsapp;
+      $('waButton').href = 'https://wa.me/' + toIntl(state.whatsapp);
     }
 
     document.addEventListener('click', (e) => {
@@ -269,12 +332,17 @@
       }
       const payBtn = t.closest('.pay-btn');
       if (payBtn) { state.payment = payBtn.dataset.pay; return render(); }
+      if (t.closest('#copyCardBtn')) {
+        const txt = `البطاقة: ${state.mcCard} | الاسم: ${state.mcHolder}`;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        return showToast('تم نسخ بيانات البطاقة');
+      }
       if (t.closest('#closeCustomBtn')) { state.selectedPkgId = 'p1'; $('customBox').classList.add('hidden'); return render(); }
       if (t.closest('#openTrackerBtn')) { $('trackerModal').classList.remove('hidden'); $('trackerModal').classList.add('flex'); return; }
       if (t.closest('#closeTrackerBtn')) { $('trackerModal').classList.add('hidden'); $('trackerModal').classList.remove('flex'); return; }
       if (t.closest('#trackWaDispatchBtn')) {
         const code = ($('trackCodeInput').value.trim() || 'AJ-NEW').toUpperCase();
-        window.open('https://wa.me/9647819162514?text=' + encodeURIComponent('تتبع فاتورة: ' + code), '_blank');
+        window.open('https://wa.me/' + toIntl(state.whatsapp) + '?text=' + encodeURIComponent('تتبع فاتورة: ' + code), '_blank');
         return;
       }
       if (t.closest('#openQueueBtn')) {
@@ -286,8 +354,23 @@
       if (t.closest('#pinSubmitBtn')) {
         const em = $('loginEmailInput').value.trim().toLowerCase();
         const pin = $('pinInput').value.trim();
-        if (em === state.email && pin === 'LLoo@@9922') $('queueStatusMsg').classList.remove('hidden');
-        else showToast('بيانات الدخول غير صحيحة');
+        if (em === state.email && pin === 'LLoo@@9922') {
+          $('loginBox').classList.add('hidden');
+          $('cardSettingsBox').classList.remove('hidden');
+          $('cfgCardNum').value = state.mcCard;
+          $('cfgHolder').value = state.mcHolder;
+          $('cfgWa').value = state.whatsapp;
+          showToast('تم فتح إعدادات الوكيل');
+        } else showToast('بيانات الدخول غير صحيحة');
+        return;
+      }
+      if (t.closest('#saveCardCfgBtn')) {
+        state.mcCard = ($('cfgCardNum').value || '').trim() || state.mcCard;
+        state.mcHolder = ($('cfgHolder').value || '').trim() || state.mcHolder;
+        state.whatsapp = ($('cfgWa').value || '').trim() || state.whatsapp;
+        try { localStorage.setItem(CFG_KEY, JSON.stringify({ mcCard: state.mcCard, mcHolder: state.mcHolder, whatsapp: state.whatsapp })); } catch (_) {}
+        render();
+        showToast('تم حفظ تفاصيل البطاقة');
         return;
       }
       if (t.closest('#submitOrderBtn')) {
@@ -296,9 +379,16 @@
         if (!state.receipt) return showToast('ارفع صورة الإيصال أولاً');
         const pkg = getPkg();
         const code = 'AJ-' + Math.floor(1000 + Math.random() * 9000);
-        const msg = `فاتورة: ${code}\nID: ${uid}\nالباقة: ${pkg.label}\nالسعر: ${fmt(pkg.iqd, pkg.shortK)}\nالدفع: ${state.payment}`;
+        const msg = [
+          'فاتورة: ' + code,
+          'ID: ' + uid,
+          'الباقة: ' + pkg.label,
+          'السعر: ' + fmt(pkg.iqd, pkg.shortK),
+          'الدفع: ' + state.payment,
+          'البطاقة: ' + state.mcCard + ' (' + state.mcHolder + ')'
+        ].join('\n');
         $('invoiceCodeText').textContent = code;
-        $('bannerWaBtn').href = 'https://wa.me/9647819162514?text=' + encodeURIComponent(msg);
+        $('bannerWaBtn').href = 'https://wa.me/' + toIntl(state.whatsapp) + '?text=' + encodeURIComponent(msg);
         $('invoiceBanner').classList.remove('hidden');
         window.open($('bannerWaBtn').href, '_blank');
       }
