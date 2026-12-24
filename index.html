@@ -91,7 +91,7 @@
       <div id="brandTrigger" class="min-w-0 cursor-pointer select-none">
         <h1 class="text-sm font-black text-white truncate">وكالة علوش جوبا للشحن في زينا لايف</h1>
         <p class="text-[10px] text-slate-400 font-mono" id="headerPhoneText">07819162514 • Xena Live</p>
-        <p class="text-[10px] text-cyan-300 font-mono" id="liveDateTimeText">--/--/---- • --:--</p>
+        <p class="text-[10px] text-cyan-300 font-mono" id="liveDateTimeText">جاري التحديث...</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <div class="inline-flex rounded-lg bg-[#060b11] p-0.5 border border-white/10">
@@ -258,7 +258,7 @@
       { id: 'p9', label: '500K كوينزة', iqd: 92000, shortK: 92 },
       { id: 'p10', label: '1M كوينزة', iqd: 185000, shortK: 185 },
     ];
-    const CFG_KEY = 'aj_xena_mc_cfg_v1';
+    const CFG_KEY = 'aj_xena_mc_cfg_v2';
     const savedCfg = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; } })();
     const state = {
       currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515,
@@ -295,20 +295,17 @@
     }
     function getCurrentDateTimeText() {
       const now = new Date();
-      const dateStr = now.toLocaleDateString('ar-IQ', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        timeZone: 'Asia/Baghdad',
-      });
-      const timeStr = now.toLocaleTimeString('ar-IQ', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true,
-        timeZone: 'Asia/Baghdad',
-      });
-      return `${dateStr} • ${timeStr}`;
+      const baghdad = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const y = baghdad.getUTCFullYear();
+      const m = pad(baghdad.getUTCMonth() + 1);
+      const d = pad(baghdad.getUTCDate());
+      let h = baghdad.getUTCHours();
+      const min = pad(baghdad.getUTCMinutes());
+      const sec = pad(baghdad.getUTCSeconds());
+      const period = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${y}/${m}/${d} • ${pad(h)}:${min}:${sec} ${period}`;
     }
     function updateLiveClock() {
       const el = $('liveDateTimeText');
@@ -435,6 +432,8 @@
       state.receipt = f.name;
       $('receiptFileName').textContent = f.name;
     });
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
     render();
   </script>
 </body>
