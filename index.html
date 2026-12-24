@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>وكالة علوش جوبا للشحن | شحن كوينزات Xena Live</title>
+  <title>وكالة كاجو للشحن | شحن كوينزات Xena Live</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -89,7 +89,7 @@
   <header class="sticky top-0 z-30 bg-[#080d1a]/92 backdrop-blur-md border-b border-cyan-400/20">
     <div class="max-w-md mx-auto px-3 py-2 flex items-center justify-between gap-2">
       <div id="brandTrigger" class="min-w-0 cursor-pointer select-none">
-        <h1 class="text-base sm:text-lg font-black text-[#ffe07d] tracking-tight leading-snug">وكالة علوش جوبا للشحن</h1>
+        <h1 class="text-base sm:text-lg font-black text-[#ffe07d] tracking-tight leading-snug">وكالة كاجو للشحن</h1>
         <p class="text-[10px] text-cyan-300 font-mono" id="liveDateTimeText">جاري التحديث...</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -274,7 +274,7 @@
       { id: 'p9', label: '500K كوينزة', iqd: 92000, shortK: 92 },
       { id: 'p10', label: '1M كوينزة', iqd: 185000, shortK: 185 },
     ];
-    const CFG_KEY = 'aj_xena_mc_cfg_v10';
+    const CFG_KEY = 'aj_xena_mc_cfg_v11';
     const savedCfg = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; } })();
     const state = {
       currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515,
@@ -394,7 +394,7 @@
       if (navigator.share && file) {
         try {
           if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: 'فاتورة وإيصال وكالة علوش جوبا', text: msg, files: [file] });
+            await navigator.share({ title: 'فاتورة وإيصال وكالة كاجو للشحن', text: msg, files: [file] });
             return 'shared';
           }
         } catch (err) {
@@ -504,7 +504,7 @@
         const receiptLine = uploadedUrl ? 'مرفق الإيصال (مرفوع): ' + uploadedUrl : 'مرفق الإيصال: ' + state.receiptName;
         const msg = [
           'تنبيه: توجد عملية شحن كوينزات جديدة بانتظار التحقق والتأكيد.',
-          'الوكالة: وكالة علوش جوبا للشحن في زينا لايف',
+          'الوكالة: وكالة كاجو للشحن في زينا لايف',
           'رقم الفاتورة: ' + code,
           'معرف الحساب (User ID): ' + uid,
           'اسم الحساب: ' + accountName,
