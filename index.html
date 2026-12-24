@@ -223,6 +223,12 @@
           <span class="font-extrabold text-[#ffe07d]">أدخل المبلغ المخصص (IQD)</span>
           <button id="closeCustomBtn" type="button" class="text-slate-400 text-[11px]">إغلاق</button>
         </div>
+        <div id="customPresetsRow" class="flex flex-wrap gap-1.5">
+          <button type="button" data-preset-iqd="15000" class="preset-iqd-btn px-2 py-1 rounded-lg bg-white/10 text-cyan-200 text-[10px] font-black">15K</button>
+          <button type="button" data-preset-iqd="25000" class="preset-iqd-btn px-2 py-1 rounded-lg bg-white/10 text-cyan-200 text-[10px] font-black">25K</button>
+          <button type="button" data-preset-iqd="35000" class="preset-iqd-btn px-2 py-1 rounded-lg bg-white/10 text-cyan-200 text-[10px] font-black">35K</button>
+          <button type="button" data-preset-iqd="50000" class="preset-iqd-btn px-2 py-1 rounded-lg bg-white/10 text-cyan-200 text-[10px] font-black">50K</button>
+        </div>
         <input id="customIqdInput" type="number" min="1000" step="1000" placeholder="مثال: 25000" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 text-sm text-white" />
         <div id="customCalcText" class="text-[11px] text-cyan-300 font-bold"></div>
       </div>
@@ -274,7 +280,13 @@
         <div id="uploadStatusText" class="text-[11px] text-slate-300"></div>
       </div>
 
+      <div id="preSubmitSummary" class="rounded-xl bg-white/5 border border-white/10 px-3 py-1.5 text-[11px] text-slate-200 flex items-center justify-between gap-2 font-mono truncate"></div>
       <div id="duplicateWarningBox" class="hidden rounded-xl bg-amber-500/20 border border-amber-400/50 p-2.5 text-[11px] font-extrabold text-amber-200">تنبيه: تم إصدار طلب مشابه مؤخراً لنفس المعرّف والباقة. اضغط «تأكيد الطلب» مرة أخرى فقط إذا كنت متأكداً.</div>
+      <div id="stepsProgressBar" class="flex items-center justify-between gap-2 text-[10px] font-extrabold text-slate-300 px-1">
+        <span id="stepIdDot" class="text-amber-300">● 1. المعرّف</span>
+        <span id="stepPkgDot" class="text-emerald-300">● 2. الباقة</span>
+        <span id="stepReceiptDot" class="text-slate-400">○ 3. الإيصال</span>
+      </div>
       <button id="submitOrderBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-[#f59e0b] via-[#f5b727] to-[#f5b727] text-[#07101d] font-black text-sm">
         تأكيد الطلب ومشاركة الإيصال
       </button>
@@ -286,7 +298,9 @@
             <div id="invoiceDateTimeText" class="text-[10px] text-emerald-300/90 font-mono"></div>
           </div>
           <div class="flex items-center gap-1.5">
+            <button id="copyCodeOnlyBtn" type="button" class="px-2 py-1 rounded-md bg-amber-500/20 text-[#ffe07d] font-bold">نسخ الرمز</button>
             <button id="copyInvoiceBtn" type="button" class="px-2 py-1 rounded-md bg-white/15 text-white font-bold">نسخ</button>
+            <button id="toggleMsgModeBtn" type="button" class="px-2 py-1 rounded-md bg-cyan-500/20 text-cyan-200 font-bold">مختصر</button>
             <a id="bannerWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-[#22c55e] text-[#052e16] font-black">واتساب</a>
           </div>
         </div>
@@ -344,6 +358,14 @@
             <span class="font-black text-[#ffe07d]">سجل الطلبات الأخيرة (محلي)</span>
             <button id="clearOrdersLogBtn" type="button" class="text-rose-300 font-bold text-[10px]">مسح السجل</button>
           </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-filter-status="all" class="order-filter-btn px-2 py-0.5 rounded bg-[#f5b727]/25 text-[#ffe07d] font-bold text-[10px]">الكل</button>
+            <button type="button" data-filter-status="pending" class="order-filter-btn px-2 py-0.5 rounded bg-white/10 text-slate-200 font-bold text-[10px]">قيد التحقق</button>
+            <button type="button" data-filter-status="done" class="order-filter-btn px-2 py-0.5 rounded bg-white/10 text-slate-200 font-bold text-[10px]">تم الشحن</button>
+            <button type="button" data-filter-status="rejected" class="order-filter-btn px-2 py-0.5 rounded bg-white/10 text-slate-200 font-bold text-[10px]">مرفوض</button>
+            <button id="exportOrdersCsvBtn" type="button" class="mr-auto px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold text-[10px]">تصدير CSV</button>
+            <button id="copyOrdersSummaryBtn" type="button" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold text-[10px]">نسخ ملخص</button>
+          </div>
           <div id="ordersHistoryList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
         </div>
       </div>
@@ -388,6 +410,23 @@
     state.orders = (() => { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (_) { return []; } })();
     state.submitCooldownUntil = 0;
     state.lastDupSignature = '';
+    state.orderFilter = 'all';
+    function exportOrdersCsv() {
+      if (!state.orders.length) return showToast('لا توجد طلبات للتصدير');
+      const header = ['code', 'uid', 'iqd', 'refLast4', 'status', 'createdAt'];
+      const rows = state.orders.map((o) => [o.code, o.uid, o.iqdText, o.refLast4, o.status, o.createdAt]);
+      const csv = [header, ...rows].map((r) => r.map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kajo_orders_log.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('تم تصدير ملف CSV');
+    }
 
     function saveOrders() {
       try { localStorage.setItem(ORDERS_KEY, JSON.stringify(state.orders.slice(0, 20))); } catch (_) {}
@@ -397,11 +436,14 @@
     function renderOrdersHistory() {
       const box = $('ordersHistoryList');
       if (!box) return;
-      if (!state.orders.length) {
-        box.innerHTML = '<div class="text-slate-400 text-[11px]">لا توجد طلبات مسجلة بعد.</div>';
+      const filtered = state.orders
+        .map((o, idx) => ({ o, idx }))
+        .filter(({ o }) => state.orderFilter === 'all' || o.status === state.orderFilter);
+      if (!filtered.length) {
+        box.innerHTML = '<div class="text-slate-400 text-[11px]">لا توجد طلبات مطابقة للفلتر.</div>';
         return;
       }
-      box.innerHTML = state.orders.map((o, idx) => `
+      box.innerHTML = filtered.map(({ o, idx }) => `
         <div class="rounded-lg bg-black/30 border border-white/10 p-2 space-y-1">
           <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
             <span class="text-[#ffe07d] font-black">${o.code} • ID: ${o.uid}</span>
@@ -496,11 +538,63 @@
       const btn = $('themeToggleBtn');
       if (btn) btn.textContent = isDay ? 'نهاري' : 'ليلي';
     }
+
+    state.compactMsg = false;
+    state.lastInvoiceCode = '';
+    function updateValueAndSummary() {
+      const pkg = getPkg();
+      const uid = ($('userIdInput')?.value || '').trim() || 'غير مدخل';
+      const pre = $('preSubmitSummary');
+      if (pre) pre.textContent = `ID: ${uid} • ${pkg.label} • ${fmt(pkg.iqd, pkg.shortK)} • ${state.mcCard}`;
+      const bestIds = new Set(['p3', 'p9', 'p10']);
+      document.querySelectorAll('.pkg-card').forEach((card) => {
+        const id = card.dataset.pkg;
+        const badge = card.querySelector('.pkg-badge');
+        if (bestIds.has(id) && !badge) {
+          const b = document.createElement('span');
+          b.className = 'pkg-badge';
+          b.textContent = id === 'p3' ? 'الأكثر طلباً' : 'أفضل قيمة';
+          card.prepend(b);
+        }
+      });
+      const hasId = Boolean(($('userIdInput')?.value || '').trim());
+      const hasRec = Boolean(state.receiptFile);
+      if ($('stepIdDot')) $('stepIdDot').className = hasId ? 'text-emerald-300' : 'text-amber-300';
+      if ($('stepReceiptDot')) $('stepReceiptDot').className = hasRec ? 'text-emerald-300' : 'text-slate-400';
+      if ($('stepReceiptDot')) $('stepReceiptDot').textContent = (hasRec ? '● ' : '○ ') + '3. الإيصال';
+    }
+    function buildInvoiceMessage(data) {
+      if (state.compactMsg) {
+        return [
+          `فاتورة ${data.code} | وكالة كاجو للشحن`,
+          `ID: ${data.uid} | ${data.pkgLabel} | ${data.iqdText}`,
+          `البطاقة: ${data.mcCard} | مرجع: ${data.refLast4}`,
+          data.receiptLine
+        ].join('\n');
+      }
+      return [
+        'تنبيه: توجد عملية شحن كوينزات جديدة بانتظار التحقق والتأكيد.',
+        'الوكالة: وكالة كاجو للشحن في زينا لايف',
+        'رقم الفاتورة: ' + data.code,
+        'معرف الحساب (User ID): ' + data.uid,
+        'اسم الحساب: ' + data.accountName,
+        'الباقة: ' + data.pkgLabel,
+        'طريقة الدفع: ' + data.payment,
+        'الإجمالي: ' + data.iqdText + ' (~' + data.usdApprox + ' USD)',
+        'بطاقة الاستلام: ' + data.mcCard + ' (' + data.mcHolder + ')',
+        'آخر 4 أرقام / مرجع: ' + data.refLast4,
+        data.receiptLine,
+        'الوقت والتاريخ (بغداد): ' + data.createdAt,
+        'الحالة: قيد الانتظار'
+      ].join('\n');
+    }
+
     function render() {
       applyTheme();
       applyFontScale();
       updatePeakBar();
       updateOfflineBanner();
+      updateValueAndSummary();
       $('packagesGrid').classList.toggle('is-one-col', state.oneCol);
       $('toggleColsBtn').textContent = state.oneCol ? 'عمود 1' : 'عمودان 2';
       $('toggleFormatBtn').textContent = state.shortIqd ? 'بالألف' : 'كامل (د.ع)';
@@ -608,7 +702,12 @@
       }
       if (t.closest('#clearOrdersLogBtn')) {
         state.orders = [];
-        saveOrders();
+        $('refInput')?.addEventListener('input', (e) => {
+      const val = e.target.value.replace(/\D+/g, '');
+      const warn = val.length > 0 && val.length !== 4;
+      e.target.style.borderColor = warn ? 'rgba(251, 191, 36, 0.85)' : '';
+    });
+    saveOrders();
         renderOrdersHistory();
         return showToast('تم مسح السجل المحلي');
       }
@@ -720,21 +819,13 @@
         let uploadedUrl = '';
         try { uploadedUrl = await uploadReceiptFree(state.receiptFile); } catch (_) { uploadedUrl = ''; }
         const receiptLine = uploadedUrl ? 'مرفق الإيصال (مرفوع): ' + uploadedUrl : 'مرفق الإيصال: ' + state.receiptName;
-        const msg = [
-          'تنبيه: توجد عملية شحن كوينزات جديدة بانتظار التحقق والتأكيد.',
-          'الوكالة: وكالة كاجو للشحن في زينا لايف',
-          'رقم الفاتورة: ' + code,
-          'معرف الحساب (User ID): ' + uid,
-          'اسم الحساب: ' + accountName,
-          'الباقة: ' + pkg.label,
-          'طريقة الدفع: ' + state.payment,
-          'الإجمالي: ' + iqdText + ' (~' + usdApprox + ' USD)',
-          'بطاقة الاستلام: ' + state.mcCard + ' (' + state.mcHolder + ')',
-          'آخر 4 أرقام / مرجع: ' + refLast4,
-          receiptLine,
-          'الوقت والتاريخ (بغداد): ' + createdAt,
-          'الحالة: قيد الانتظار'
-        ].join('\n');
+        state.lastInvoiceData = {
+          code, uid, accountName, pkgLabel: pkg.label, payment: state.payment,
+          iqdText, usdApprox, mcCard: state.mcCard, mcHolder: state.mcHolder,
+          refLast4, receiptLine, createdAt
+        };
+        state.lastInvoiceCode = code;
+        const msg = buildInvoiceMessage(state.lastInvoiceData);
         state.lastInvoiceMsg = msg;
         state.orders.unshift({ code, uid, iqdText, refLast4, createdAt, status: 'pending', msg });
         saveOrders();
@@ -771,7 +862,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         const img = $('receiptPreviewImg');
-        if (img) { img.src = reader.result; img.classList.remove('hidden'); }
+        if (img) { img.src = reader.result; img.classList.remove('hidden'); } updateValueAndSummary();
       };
       reader.readAsDataURL(f);
     });
@@ -785,7 +876,7 @@
         showToast('تم تحديث حالة الطلب');
       }
     });
-    $('userIdInput')?.addEventListener('input', () => { validateUserId(); state.lastDupSignature = ''; $('duplicateWarningBox')?.classList.add('hidden'); }); // clearDupWarn
+    $('userIdInput')?.addEventListener('input', () => { validateUserId(); updateValueAndSummary(); state.lastDupSignature = ''; $('duplicateWarningBox')?.classList.add('hidden'); }); // clearDupWarn
     window.addEventListener('online', updateOfflineBanner);
     window.addEventListener('offline', updateOfflineBanner);
     saveOrders();
