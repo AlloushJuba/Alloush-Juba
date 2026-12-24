@@ -227,6 +227,41 @@
 
   <a id="waButton" href="https://wa.me/9647819162514" target="_blank" rel="noopener noreferrer" class="wa-pill">واتساب 07819162514</a>
 
+  <div id="trackerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="w-full max-w-sm rounded-2xl glass-panel p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">تتبع الفاتورة</h3>
+        <button id="closeTrackerBtn" type="button" class="text-slate-300 text-lg font-bold">×</button>
+      </div>
+      <input id="trackCodeInput" type="text" placeholder="AJ-1042" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-xs text-white font-mono" />
+      <button id="trackWaDispatchBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#22c55e] text-[#052e16] font-black text-xs">تأكيد عبر واتساب</button>
+    </div>
+  </div>
+
+  <div id="queueModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3">
+    <div class="w-full max-w-md rounded-2xl glass-panel border-[#f5b727]/40 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-[#ffe07d]">إعدادات ودخول الوكيل</h3>
+        <button id="closeQueueBtn" type="button" class="text-slate-300 text-lg font-bold">×</button>
+      </div>
+      <div id="loginBox" class="space-y-2">
+        <input id="loginEmailInput" type="email" autocomplete="off" placeholder="البريد الإلكتروني للوكيل" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-xs text-white" />
+        <input id="pinInput" type="password" placeholder="أدخل الرمز" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-2 text-center text-xs text-white" />
+        <button id="pinSubmitBtn" type="button" class="w-full py-2 rounded-xl bg-[#f5b727] text-[#091018] text-xs font-black">دخول</button>
+      </div>
+      <div id="cardSettingsBox" class="hidden space-y-2 pt-2 border-t border-white/10 text-xs">
+        <div class="font-black text-[#ffe07d]">تعديل تفاصيل البطاقة والرفع المجاني</div>
+        <input id="cfgCardNum" type="text" placeholder="رقم البطاقة" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
+        <input id="cfgHolder" type="text" placeholder="اسم صاحب البطاقة" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5" />
+        <input id="cfgWa" type="text" placeholder="رقم واتساب" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
+        <input id="cfgCloudName" type="text" placeholder="Cloudinary Cloud Name (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
+        <input id="cfgCloudPreset" type="text" placeholder="Cloudinary Unsigned Preset (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
+        <input id="cfgImgbbKey" type="text" placeholder="imgbb API Key (اختياري)" class="w-full rounded-xl bg-[#08111f] border border-white/15 px-3 py-1.5 font-mono" />
+        <button id="saveCardCfgBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-400 text-slate-950 font-black">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const PACKAGES = [
       { id: 'p1', label: '54K كوينزة', iqd: 10000, shortK: 10 },
@@ -240,13 +275,20 @@
       { id: 'p9', label: '500K كوينزة', iqd: 92000, shortK: 92 },
       { id: 'p10', label: '1M كوينزة', iqd: 185000, shortK: 185 },
     ];
+    const CFG_KEY = 'aj_xena_mc_cfg_v8';
+    const savedCfg = (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (_) { return {}; } })();
     const state = {
       currency: 'IQD', shortIqd: false, oneCol: false, fxRate: 1515,
-      lastId: '554444',
+      email: 'swqxcbfdssawq@gmail.com', lastId: '554444',
       accountName: (() => { try { return localStorage.getItem('aj_xena_acc_name_v1') || ''; } catch (_) { return ''; } })(),
       selectedPkgId: 'p1', customIqd: null, payment: 'MasterCard',
       receiptFile: null, receiptName: '', lastInvoiceMsg: '',
-      mcCard: '8783388591', mcHolder: 'علي مشتاق نعمه', whatsapp: '07819162514',
+      mcCard: savedCfg.mcCard || '8783388591',
+      mcHolder: savedCfg.mcHolder || 'علي مشتاق نعمه',
+      whatsapp: savedCfg.whatsapp || '07819162514',
+      cloudName: savedCfg.cloudName || '',
+      cloudPreset: savedCfg.cloudPreset || '',
+      imgbbKey: savedCfg.imgbbKey || '',
     };
     const $ = (id) => document.getElementById(id);
 
@@ -310,12 +352,45 @@
         b.className = active ? 'pay-btn py-2 px-2 rounded-xl text-[11px] font-black bg-[#f5b727]/20 text-[#ffe07d] border border-[#f5b727]' : 'pay-btn py-2 px-2 rounded-xl text-[11px] font-black bg-[#08111f] text-slate-300 border border-white/10';
       });
       $('mastercardDetailsBox').classList.toggle('hidden', state.payment !== 'MasterCard');
+      $('mcCardNumber').textContent = state.mcCard;
+      $('mcHolderName').textContent = state.mcHolder;
+      $('mcWaNumber').textContent = state.whatsapp;
+      $('headerPhoneText').textContent = state.whatsapp + ' • Xena Live';
+      $('waButton').textContent = 'واتساب ' + state.whatsapp;
+      $('waButton').href = 'https://wa.me/' + toIntl(state.whatsapp);
       if ($('accountNameInput') && document.activeElement !== $('accountNameInput')) {
         $('accountNameInput').value = state.accountName || '';
       }
       if ($('accountNamePreview')) {
         $('accountNamePreview').textContent = state.accountName || 'غير محدد';
       }
+    }
+    async function uploadReceiptFree(file) {
+      if (state.cloudName && state.cloudPreset) {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', state.cloudPreset);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(state.cloudName)}/image/upload`, { method: 'POST', body: fd });
+        if (!res.ok) throw new Error('Cloudinary upload failed');
+        const data = await res.json();
+        return data.secure_url || data.url || '';
+      }
+      if (state.imgbbKey) {
+        const base64 = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        const fd = new FormData();
+        fd.append('key', state.imgbbKey);
+        fd.append('image', base64);
+        const res = await fetch('https://api.imgbb.com/1/upload', { method: 'POST', body: fd });
+        if (!res.ok) throw new Error('imgbb upload failed');
+        const data = await res.json();
+        return (data && data.data && (data.data.url || data.data.display_url)) || '';
+      }
+      return '';
     }
     async function shareReceiptAndInvoice(file, msg, waUrl) {
       if (navigator.share && file) {
@@ -364,6 +439,57 @@
       const payBtn = t.closest('.pay-btn');
       if (payBtn) { state.payment = payBtn.dataset.pay; return render(); }
       if (t.closest('#closeCustomBtn')) { state.selectedPkgId = 'p1'; $('customBox').classList.add('hidden'); return render(); }
+
+      if (t.closest('#openTrackerBtn')) { $('trackerModal').classList.remove('hidden'); $('trackerModal').classList.add('flex'); return; }
+      if (t.closest('#closeTrackerBtn')) { $('trackerModal').classList.add('hidden'); $('trackerModal').classList.remove('flex'); return; }
+      if (t.closest('#trackWaDispatchBtn')) {
+        const code = ($('trackCodeInput').value.trim() || 'AJ-NEW').toUpperCase();
+        window.open('https://wa.me/' + toIntl(state.whatsapp) + '?text=' + encodeURIComponent('تتبع فاتورة: ' + code), '_blank');
+        return;
+      }
+      if (t.closest('#openQueueBtn')) {
+        $('loginEmailInput').value = '';
+        $('pinInput').value = '';
+        $('loginBox').classList.remove('hidden');
+        $('cardSettingsBox').classList.add('hidden');
+        $('queueModal').classList.remove('hidden'); $('queueModal').classList.add('flex');
+        return;
+      }
+      if (t.closest('#closeQueueBtn')) { $('queueModal').classList.add('hidden'); $('queueModal').classList.remove('flex'); return; }
+      if (t.closest('#pinSubmitBtn')) {
+        const em = $('loginEmailInput').value.trim().toLowerCase();
+        const pin = $('pinInput').value.trim();
+        if (em === state.email && pin === 'LLoo@@9922') {
+          $('loginBox').classList.add('hidden');
+          $('cardSettingsBox').classList.remove('hidden');
+          $('cfgCardNum').value = state.mcCard;
+          $('cfgHolder').value = state.mcHolder;
+          $('cfgWa').value = state.whatsapp;
+          $('cfgCloudName').value = state.cloudName;
+          $('cfgCloudPreset').value = state.cloudPreset;
+          $('cfgImgbbKey').value = state.imgbbKey;
+          showToast('تم فتح إعدادات الوكيل');
+        } else showToast('بيانات الدخول غير صحيحة');
+        return;
+      }
+      if (t.closest('#saveCardCfgBtn')) {
+        state.mcCard = ($('cfgCardNum').value || '').trim() || state.mcCard;
+        state.mcHolder = ($('cfgHolder').value || '').trim() || state.mcHolder;
+        state.whatsapp = ($('cfgWa').value || '').trim() || state.whatsapp;
+        state.cloudName = ($('cfgCloudName').value || '').trim();
+        state.cloudPreset = ($('cfgCloudPreset').value || '').trim();
+        state.imgbbKey = ($('cfgImgbbKey').value || '').trim();
+        try {
+          localStorage.setItem(CFG_KEY, JSON.stringify({
+            mcCard: state.mcCard, mcHolder: state.mcHolder, whatsapp: state.whatsapp,
+            cloudName: state.cloudName, cloudPreset: state.cloudPreset, imgbbKey: state.imgbbKey
+          }));
+        } catch (_) {}
+        render();
+        showToast('تم حفظ الإعدادات');
+        return;
+      }
+
       if (t.closest('#submitOrderBtn')) {
         const uid = $('userIdInput').value.trim();
         if (!uid) return showToast('أدخل User ID أولاً');
@@ -375,6 +501,9 @@
         const refLast4 = ($('refInput')?.value.trim() || 'غير مذكور');
         const usdApprox = '$' + (pkg.iqd / state.fxRate).toFixed(2);
         const iqdText = Number(pkg.iqd).toLocaleString('en-US') + ' د.ع';
+        let uploadedUrl = '';
+        try { uploadedUrl = await uploadReceiptFree(state.receiptFile); } catch (_) { uploadedUrl = ''; }
+        const receiptLine = uploadedUrl ? 'مرفق الإيصال (مرفوع): ' + uploadedUrl : 'مرفق الإيصال: ' + state.receiptName;
         const msg = [
           'تنبيه: توجد عملية شحن كوينزات جديدة بانتظار التحقق والتأكيد.',
           'الوكالة: وكالة علوش جوبا للشحن في زينا لايف',
@@ -386,7 +515,7 @@
           'الإجمالي: ' + iqdText + ' (~' + usdApprox + ' USD)',
           'بطاقة الاستلام: ' + state.mcCard + ' (' + state.mcHolder + ')',
           'آخر 4 أرقام / مرجع: ' + refLast4,
-          'مرفق الإيصال: ' + state.receiptName,
+          receiptLine,
           'الوقت والتاريخ (بغداد): ' + createdAt,
           'الحالة: قيد الانتظار'
         ].join('\n');
